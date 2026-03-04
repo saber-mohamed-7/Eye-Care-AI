@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37012.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eye_Care.api", "Eye_Care.api\Eye_Care.api.csproj", "{0BBF1E50-14CD-4EE4-8E7E-7052EA092FF6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0BBF1E50-14CD-4EE4-8E7E-7052EA092FF6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0BBF1E50-14CD-4EE4-8E7E-7052EA092FF6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0BBF1E50-14CD-4EE4-8E7E-7052EA092FF6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0BBF1E50-14CD-4EE4-8E7E-7052EA092FF6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {45A79653-9C05-408B-818B-F90F8004C079}
+	EndGlobalSection
+EndGlobal
