@@ -30,14 +30,16 @@ namespace Eye_Care.api.Areas.Identity.Controllers
         private readonly IEmailSender _emailSender;
         private readonly IUserOTPRepository _userOTPRepository;
         private readonly ITokenServises _tokenService;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public AccountsController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IEmailSender emailSender, IUserOTPRepository userOTPRepository, ITokenServises tokenServises)
+        public AccountsController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IEmailSender emailSender, IUserOTPRepository userOTPRepository, ITokenServises tokenServises, IWebHostEnvironment webHostEnvironment)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _emailSender = emailSender;
             _userOTPRepository = userOTPRepository;
             _tokenService = tokenServises;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         [HttpPost("Register")]
@@ -54,8 +56,22 @@ namespace Eye_Care.api.Areas.Identity.Controllers
             {
                 // Send Email
                 var token = await _userManager.GenerateEmailConfirmationTokenAsync(applicationUser);
+
                 var link = Url.Action(nameof(ConfirmEmail), "Accounts", new { area = "Identity", token = token, userId = applicationUser.Id }, Request.Scheme);
-                await _emailSender.SendEmailAsync(registerRequest.Email, "Confirm Your Account", $"<h1>Confirm Your Account By Clicking <a href='{link}'>Here</a></h1>");
+
+                var templatePath = Path.Combine(
+                          Directory.GetCurrentDirectory(),
+                                "EmailSenderTemplet",
+                            "ConfirmEmail.html"
+                        );
+
+                var emailBody = await System.IO.File.ReadAllTextAsync(templatePath);
+
+                
+                emailBody = emailBody.Replace("{{UserName}}",applicationUser.UserName);
+                emailBody = emailBody.Replace("{{Link}}", link);
+
+                await _emailSender.SendEmailAsync(registerRequest.Email, "Confirm Your Account", emailBody );
 
                 await _userManager.AddToRoleAsync(applicationUser, SD.Patient);
 
@@ -122,9 +138,9 @@ namespace Eye_Care.api.Areas.Identity.Controllers
                         new Claim(ClaimTypes.Name, user.UserName),
                         new Claim(ClaimTypes.Role, String.Join(",", userRoles)),
                     };
-                    // Generate Access Token
+                    // Generate Access Token مهم
                     var accesstoken = _tokenService.generaeteaccessToken(claims);
-                    // Generate Refresh Token
+                    // Generate Refresh Token مهم
 
                     var refreshtoken = _tokenService.generaterefreshToken();
                     // Save Refresh Token In Database
@@ -212,10 +228,20 @@ namespace Eye_Care.api.Areas.Identity.Controllers
             });
             await _userOTPRepository.CommitAsync();
 
-           
+            var templatePath = Path.Combine(
+                        _webHostEnvironment.ContentRootPath,
+                      "EmailSenderTemplet",
+                     "OTPVerificationEmail.html"
+                     );
 
-            await _emailSender.SendEmailAsync(user.Email!, "Eye_Ceare - Reset Your Password"
-                , $"<h1>Use This OTP: {otp} To Reset Your Account. Don't share it.</h1>");
+            var emailBody = await System.IO.File.ReadAllTextAsync(templatePath);
+
+            
+            emailBody = emailBody.Replace("{{UserName}}",user.UserName);
+            emailBody = emailBody.Replace("{{OtpCode}}",otp);
+
+            await _emailSender.SendEmailAsync(user.Email!, "Eye_Ceare -  Verification OTP"
+                , emailBody);
 
             return CreatedAtAction("ValidateOTP", new { userId = user.Id });
         }

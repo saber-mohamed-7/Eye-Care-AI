@@ -1,31 +1,51 @@
-﻿using Microsoft.AspNetCore.Identity.UI.Services;
-using System.Net.Mail;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.Extensions.Options;
 using System.Net;
+using System.Net.Mail;
 
 namespace Eye_Care.api.Utility
 {
-    // This class implements the IEmailSender interface to send emails using SMTP.
     public class EmailSender : IEmailSender
     {
-        public Task SendEmailAsync(string email, string subject, string message)
+        private readonly EmailSettings _emailSettings;
+
+        public EmailSender(IOptions<EmailSettings> emailSettings)
         {
-            var client = new SmtpClient("smtp.gmail.com", 587)
+            _emailSettings = emailSettings.Value;
+        }
+
+        public async Task SendEmailAsync(string email, string subject, string message)
+        {
+            using var client = new SmtpClient(_emailSettings.Host, _emailSettings.Port)
             {
                 EnableSsl = true,
-                UseDefaultCredentials = false,
-                Credentials = new NetworkCredential("sabersabre333@gmail.com", "bwpm rdyl cecr mwuc")
-
+                Credentials = new NetworkCredential(
+                    _emailSettings.Email,
+                    _emailSettings.Password)
             };
 
-            return client.SendMailAsync(
-                new MailMessage(from: "sabersabre333@gmail.com",
-                                to: email,
-                                subject,
-                                message
-                                )
-                {
-                    IsBodyHtml = true
-                });
+            var mailMessage = new MailMessage
+            {
+                From = new MailAddress(_emailSettings.Email),
+                Subject = subject,
+                Body = message,
+                IsBodyHtml = true
+            };
+
+            mailMessage.To.Add(email);
+
+            await client.SendMailAsync(mailMessage);
         }
+
+        public async Task<string> LoadTemplateAsync(string templateFileName)
+        {
+            var path = Path.Combine(Directory.GetCurrentDirectory(),
+                                    "EmailSenderTemplet",
+                                    templateFileName);
+
+            return await File.ReadAllTextAsync(path);
+        }
+
     }
 }

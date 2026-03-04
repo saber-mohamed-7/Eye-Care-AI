@@ -44,6 +44,10 @@ namespace Eye_Care.api
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
 
+            // For Email Settings
+            // Bind the EmailSettings section from appsettings.json to the EmailSettings class
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
 
             // For JWT Authentication
             builder.Services.AddAuthentication(options =>
