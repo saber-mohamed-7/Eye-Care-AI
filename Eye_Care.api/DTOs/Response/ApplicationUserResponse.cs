@@ -1,4 +1,6 @@
-﻿namespace Eye_Care.api.DTOs.Response
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Eye_Care.api.DTOs.Response
 {
     public class ApplicationUserResponse
     {
@@ -8,7 +10,6 @@
         public string? Address { get; set; }
         public string UserName { get; set; }
         public string Email { get; set; }
-        public bool LockoutEnabled { get; set; }
-        public DateTimeOffset LockoutEnd { get; set; }
+       
     }
 }

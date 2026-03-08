@@ -71,7 +71,7 @@ namespace Eye_Care.api
             });
 
             // Dependency Injection for application services
-
+            
             builder.Services.AddScoped<IEmailSender, EmailSender>();
             builder.Services.AddScoped<IUserOTPRepository, UserOTPRepository>();
             builder.Services.AddScoped<ITokenServises, TokenServises>();
@@ -85,14 +85,12 @@ namespace Eye_Care.api
                 app.MapScalarApiReference();
             }
 
-
+            
             app.UseHttpsRedirection();
-
+            app.UseRouting();
             app.UseAuthentication();
-
             app.UseAuthorization();
-
-
+            app.UseStaticFiles();
             app.MapControllers();
 
             app.Run();

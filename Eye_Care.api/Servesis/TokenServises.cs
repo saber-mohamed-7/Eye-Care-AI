@@ -14,7 +14,7 @@ namespace Eye_Care.api.Servesis
 
             
 
-            var signingCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes("g4SSlDMc97PI19UVTGUDfwNHEFnP8H2f ")), SecurityAlgorithms.HmacSha256);
+            var signingCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes("g4SSlDMc97PI19UVTGUDfwNHEFnP8H2f")), SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
                 issuer: "https://localhost:7077;http://localhost:5168",

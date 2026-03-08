@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Eye_Care.api.Migrations
 {
     /// <inheritdoc />
-    public partial class test1 : Migration
+    public partial class initialcreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -35,6 +35,7 @@ namespace Eye_Care.api.Migrations
                     Address = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
                     refreshToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     refreshTokenExpiryTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ProfilImage = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),

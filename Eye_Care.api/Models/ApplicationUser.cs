@@ -16,6 +16,7 @@ namespace Eye_Care.api.Models
 
         public string ? refreshToken { get; set; }
         public DateTime refreshTokenExpiryTime { get; set; }
+        public string? ProfilImage { get; set; }
 
         public ICollection<Scan> Scans { get; set; } = new List<Scan>();
      
