@@ -1,18 +1,20 @@
 ﻿using Eye_Care.api.Models;
+using Eye_Care.api.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-  using static System.Net.Mime.MediaTypeNames;
 
 namespace Eye_Care.api.Data
 {
-    public class ApplicationDbContext : IdentityDbContext <ApplicationUser>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
-
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-          : base(options)
+            : base(options)
         {
         }
 
+        // ==========================================
+        // جداول الفريق (تم الحفاظ عليها كما هي)
+        // ==========================================
         public DbSet<ApplicationUser> applicationUsers { get; set; }
         public DbSet<Disease> diseases { get; set; }
         public DbSet<Scan> Scans { get; set; }
@@ -20,10 +22,20 @@ namespace Eye_Care.api.Data
         public DbSet<ResultDisease> resultDiseases { get; set; }
         public DbSet<UserOTP> userOTPs { get; set; }
 
+        // ==========================================
+        // جداولك الخاصة (الداشبورد والتشخيص)
+        // ==========================================
+        public DbSet<PatientHistory> PatientHistories { get; set; }
+        public DbSet<FundusImage> FundusImages { get; set; }
+        public DbSet<DiagnosisResult> DiagnosisResults { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // ==========================================
+            // علاقات جداول الفريق (لا تقم بتعديلها)
+            // ==========================================
 
             // Composite Key
             modelBuilder.Entity<ResultDisease>()
@@ -39,12 +51,37 @@ namespace Eye_Care.api.Data
             modelBuilder.Entity<Disease>()
                 .HasIndex(d => d.Name)
                 .IsUnique();
+
             // OTP and User Relationship
             modelBuilder.Entity<UserOTP>()
                 .HasOne(e => e.ApplicationUser)
                 .WithMany(u => u.userOTPs)
                 .HasForeignKey(e => e.ApplicationUserId);
+
+            // ==========================================
+            // علاقات الجداول الخاصة بك (بشكل آمن ومستقل)
+            // ==========================================
+
+            // 1. One User (Patient) -> Many PatientHistories
+            modelBuilder.Entity<ApplicationUser>()
+                .HasMany(u => u.PatientHistories)
+                .WithOne(p => p.Patient)
+                .HasForeignKey(p => p.PatientId)
+                .OnDelete(DeleteBehavior.Restrict); // حماية الحذف مطبقة هنا بشكل مخصص
+
+            // 2. One PatientHistory -> Many FundusImages
+            modelBuilder.Entity<PatientHistory>()
+                .HasMany(ph => ph.FundusImages)
+                .WithOne(fi => fi.PatientHistory)
+                .HasForeignKey(fi => fi.PatientHistoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // 3. One FundusImage -> One DiagnosisResult
+            modelBuilder.Entity<FundusImage>()
+                .HasOne(fi => fi.DiagnosisResult)
+                .WithOne(dr => dr.FundusImage)
+                .HasForeignKey<DiagnosisResult>(dr => dr.FundusImageId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
-      
     }
 }

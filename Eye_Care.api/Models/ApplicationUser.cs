@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
+using Eye_Care.api.Models.Enums;
 
 namespace Eye_Care.api.Models
 {
@@ -18,8 +19,16 @@ namespace Eye_Care.api.Models
         public DateTime refreshTokenExpiryTime { get; set; }
 
         public ICollection<Scan> Scans { get; set; } = new List<Scan>();
-     
-    public ICollection<UserOTP> userOTPs { get; set; } = new List<UserOTP>();
+
+        // أضف هذه الأسطر داخل كلاس ApplicationUser
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // تأكد من عمل  في أعلى الملف إذا كان الـ Enum في مجلد منفصل
+        public UserRole Role { get; set; }
+
+        public virtual ICollection<PatientHistory> PatientHistories { get; set; } = new List<PatientHistory>();
+
+        public ICollection<UserOTP> userOTPs { get; set; } = new List<UserOTP>();
 
     }
 }
