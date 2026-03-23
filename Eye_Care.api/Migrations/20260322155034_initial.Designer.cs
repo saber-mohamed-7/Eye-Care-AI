@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Eye_Care.api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260306090145_initialcreate")]
-    partial class initialcreate
+    [Migration("20260322155034_initial")]
+    partial class initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
