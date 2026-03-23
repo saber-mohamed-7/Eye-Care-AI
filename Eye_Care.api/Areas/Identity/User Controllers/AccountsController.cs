@@ -82,7 +82,15 @@ namespace Eye_Care.api.Areas.Identity.Controllers
 
             }
 
-            return BadRequest(result.Errors);
+            // Map Identity errors to clean error response
+            var errors = result.Errors.Select(e => e.Description).ToList();
+
+            return BadRequest(new
+            {
+                success = false,
+                message = "Registration failed.",
+                errors = errors
+            });
         }
 
 
@@ -362,6 +370,56 @@ namespace Eye_Care.api.Areas.Identity.Controllers
 
 
 
+        }
+
+
+        [HttpDelete("DeleteAccount")]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = SD.Patient)]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            // Get the currently logged-in user
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user is null)
+                return NotFound(new { success = false, message = "User not found." });
+
+            // Delete profile image if it exists
+            if (!string.IsNullOrEmpty(user.ProfilImage))
+            {
+                var imagePath = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    "wwwroot/images",
+                    user.ProfilImage);
+
+                if (System.IO.File.Exists(imagePath))
+                    System.IO.File.Delete(imagePath);
+            }
+
+            // Remove user from the SD.Patient role (matching the Register logic)
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Contains(SD.Patient))
+            {
+                await _userManager.RemoveFromRoleAsync(user, SD.Patient);
+            }
+
+            // Sign the user out first
+            await _signInManager.SignOutAsync();
+
+            // Delete the user account
+            var result = await _userManager.DeleteAsync(user);
+
+            if (!result.Succeeded)
+            {
+                var errors = result.Errors.Select(e => e.Description).ToList();
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Failed to delete account.",
+                    errors = errors
+                });
+            }
+
+            return Ok(new { success = true, message = "Account deleted successfully." });
         }
     }
 }

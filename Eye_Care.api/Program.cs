@@ -4,6 +4,8 @@ using Eye_Care.api.Data;
 using Eye_Care.api.Models;
 using Eye_Care.api.Repositories;
 using Eye_Care.api.Repositories.IRepositories;
+using Eye_Care.api.Repositories.Scan;
+using Eye_Care.api.Services;
 using Eye_Care.api.Servesis;
 using Eye_Care.api.Utility;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -83,11 +85,15 @@ namespace Eye_Care.api
                 };
             });
 
-            // Dependency Injection for application services
-            
+            // ── Auth & Identity services ──
             builder.Services.AddScoped<IEmailSender, EmailSender>();
             builder.Services.AddScoped<IUserOTPRepository, UserOTPRepository>();
             builder.Services.AddScoped<ITokenServises, TokenServises>();
+
+            // ── Scan feature services ──
+            builder.Services.AddScoped<IScanRepository, ScanRepository>();
+            builder.Services.AddScoped<ScanService>();
+            builder.Services.AddHttpClient<ScanService>();
 
             var app = builder.Build();
 
