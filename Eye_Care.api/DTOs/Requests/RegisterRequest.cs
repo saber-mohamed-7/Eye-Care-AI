@@ -17,5 +17,7 @@ namespace Eye_Care.api.DTOs.Requests
         [Required, DataType(DataType.Password), Compare(nameof(Password))]
         public string ConfirmPassword { get; set; } = string.Empty;
         public string? Address { get; set; }
+        [Required]
+        public string? PhoneNumber { get; set; }
     }
 }

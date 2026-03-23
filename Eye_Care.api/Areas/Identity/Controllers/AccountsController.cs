@@ -17,6 +17,8 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Identity.UI.V4.Pages.Internal;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.WebEncoders;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace Eye_Care.api.Areas.Identity.Controllers
 {
@@ -56,8 +58,9 @@ namespace Eye_Care.api.Areas.Identity.Controllers
             {
                 // Send Email
                 var token = await _userManager.GenerateEmailConfirmationTokenAsync(applicationUser);
-
-                var link = Url.Action(nameof(ConfirmEmail), "Accounts", new { area = "Identity", token = token, userId = applicationUser.Id }, Request.Scheme);
+                var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+                Console.WriteLine(encodedToken);
+                var link = Url.Action(nameof(ConfirmEmail), "Accounts", new { area = "Identity", token = encodedToken, userId = applicationUser.Id }, Request.Scheme);
 
                 var templatePath = Path.Combine(
                           Directory.GetCurrentDirectory(),
@@ -90,10 +93,11 @@ namespace Eye_Care.api.Areas.Identity.Controllers
 
             if (user is not null)
             {
-                var result = await _userManager.ConfirmEmailAsync(user, token);
+                var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
+                var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
 
                 if (result.Succeeded)
-                    return Ok();
+                    return Ok("Email Confirmition Successfully");
 
                 return BadRequest(result.Errors);
             }
@@ -129,15 +133,21 @@ namespace Eye_Care.api.Areas.Identity.Controllers
                     {
                         return BadRequest($"You have a block till {user.LockoutEnd}");
                     }
+                    // Get User Roles
 
                     var userRoles = await _userManager.GetRolesAsync(user);
 
-                    var claims = new[] {
-                        new Claim(ClaimTypes.NameIdentifier, user.Id),
-                        new Claim(ClaimTypes.Email, user.Email),
-                        new Claim(ClaimTypes.Name, user.UserName),
-                        new Claim(ClaimTypes.Role, String.Join(",", userRoles)),
-                    };
+                    var claims = new List<Claim>
+                     {
+                     new Claim(ClaimTypes.NameIdentifier, user.Id),
+                      new Claim(ClaimTypes.Email, user.Email),
+                        new Claim(ClaimTypes.Name, user.UserName)
+                     };
+
+                    foreach (var role in userRoles)
+                    {
+                        claims.Add(new Claim(ClaimTypes.Role, role));
+                    }
                     // Generate Access Token مهم
                     var accesstoken = _tokenService.generaeteaccessToken(claims);
                     // Generate Refresh Token مهم
@@ -288,22 +298,22 @@ namespace Eye_Care.api.Areas.Identity.Controllers
         }
 
 
-        [HttpPost("NewPassword")]
-        public async Task<IActionResult> ResetPassword(ResetPasswordRequest resetPasswordRequest)
-        {
+        //[HttpPost("NewPassword")]
+        //public async Task<IActionResult> ResetPassword(ResetPasswordRequest resetPasswordRequest)
+        //{
 
-            var userOTP = (await _userOTPRepository.GetAsync(e => e.ApplicationUserId == resetPasswordRequest.UserId)).OrderBy(e => e.Id).LastOrDefault();
+        //    var userOTP = (await _userOTPRepository.GetAsync(e => e.ApplicationUserId == resetPasswordRequest.UserId)).OrderBy(e => e.Id).LastOrDefault();
 
-            if (userOTP is not null)
-            {
-                if (DateTime.UtcNow < userOTP.ExpirationDate && !userOTP.Status && userOTP.OTP == resetPasswordRequest.OTP)
-                {
-                    return CreatedAtAction(nameof(ChangePassword), "Accounts", new { area = "Identity", userId = userOTP.ApplicationUserId! }, string.Empty);
-                }
-            }
+        //    if (userOTP is not null)
+        //    {
+        //        if (DateTime.UtcNow < userOTP.ExpirationDate && !userOTP.Status && userOTP.OTP == resetPasswordRequest.OTP)
+        //        {
+        //            return CreatedAtAction(nameof(ChangePassword), "Accounts", new { area = "Identity", userId = userOTP.ApplicationUserId! }, string.Empty);
+        //        }
+        //    }
 
-            return BadRequest("Invalid Code");
-        }
+        //    return BadRequest("Invalid Code");
+        //}
 
 
         [HttpPost("refresh")]

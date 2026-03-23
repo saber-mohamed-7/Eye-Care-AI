@@ -22,6 +22,19 @@ namespace Eye_Care.api
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            // Configure CORS to allow requests from any origin, method, and header
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll",
+                    policy =>
+                    {
+                        //allow any origin like angular, react, vue, etc
+                        policy.AllowAnyOrigin()
+                              .AllowAnyMethod()//allow any HTTP method like GET, POST, PUT
+                              .AllowAnyHeader();//for jwt token in header
+                    });
+            });
+
 
             // Add services to the container.
 
@@ -85,8 +98,9 @@ namespace Eye_Care.api
                 app.MapScalarApiReference();
             }
 
-            
             app.UseHttpsRedirection();
+            //apply the CORS policy
+            app.UseCors("AllowAll");
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

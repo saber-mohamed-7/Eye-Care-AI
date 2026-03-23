@@ -20,7 +20,7 @@ namespace Eye_Care.api.Servesis
                 issuer: "https://localhost:7077;http://localhost:5168",
                 audience: "https://localhost:7077;http://localhost:5168;http://localhost:5000;http://localhost:4200",
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(5),
+                expires: DateTime.UtcNow.AddMinutes(30),
                 signingCredentials: signingCredentials
             );
 
@@ -49,7 +49,7 @@ namespace Eye_Care.api.Servesis
                 ValidateIssuer = false,
                ClockSkew = TimeSpan.Zero,
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("g4SSlDMc97PI19UVTGUDfwNHEFnP8H2f ")),
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("g4SSlDMc97PI19UVTGUDfwNHEFnP8H2f")),
                 ValidateLifetime = false // we want to get claims from expired token
             };
             var tokenHandler = new JwtSecurityTokenHandler();
