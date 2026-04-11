@@ -1,0 +1,146 @@
+<section class="otp-page">
+  <div class="card">
+    <div class="top-nav">
+      <div class="logo">
+        <div class="logo-ico">
+          <i class="bi bi-eye" style="font-size:16px;color:white"></i>
+        </div>
+        EyeCare AI
+      </div>
+      <a routerLink="/login" class="nav-signin">Sign in →</a>
+    </div>
+
+    <!-- Steps indicator -->
+    <div class="steps">
+      <div class="step" [class.active]="currentStep === 1" [class.done]="currentStep > 1">
+        <div class="step-num">{{ currentStep > 1 ? '✓' : '1' }}</div>
+        <span class="step-lbl">Email</span>
+      </div>
+      <div class="step-line" [class.done]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep === 2" [class.done]="currentStep > 2">
+        <div class="step-num">{{ currentStep > 2 ? '✓' : '2' }}</div>
+        <span class="step-lbl">Verify</span>
+      </div>
+      <div class="step-line" [class.done]="currentStep > 2"></div>
+      <div class="step" [class.active]="currentStep === 3" [class.done]="currentStep > 3">
+        <div class="step-num">{{ currentStep > 3 ? '✓' : '3' }}</div>
+        <span class="step-lbl">Reset</span>
+      </div>
+    </div>
+
+    <!-- ═══════ STEP 1: Email ═══════ -->
+    @if (currentStep === 1) {
+      <div class="section on">
+        <div class="card-center">
+          <div class="ico-circle warn-ico">
+            <i class="bi bi-exclamation-circle" style="font-size:26px;color:#854f0b"></i>
+          </div>
+          <h1>Forgot password?</h1>
+          <p>Enter your email and we'll send a verification code to reset your password</p>
+        </div>
+        <div class="fgrp">
+          <label>Email address <span class="req">*</span></label>
+          <div class="fw">
+            <i class="bi bi-envelope fi"></i>
+            <input type="email" placeholder="your&#64;email.com" [(ngModel)]="fpEmail" (input)="clearErr('fpEmail')" [class.err]="errors['fpEmail']">
+          </div>
+          <div class="ferr" [class.show]="errors['fpEmail']">Enter a valid email address</div>
+        </div>
+        <button class="btn-main" (click)="goStep2()">
+          <i class="bi bi-send" style="font-size:14px"></i>
+          Send verification code
+        </button>
+        <div class="footer-lnk">Remember your password? <a routerLink="/login">Sign in</a></div>
+      </div>
+    }
+
+    <!-- ═══════ STEP 2: OTP Verify ═══════ -->
+    @if (currentStep === 2) {
+      <div class="section on">
+        <div class="card-center">
+          <div class="ico-circle primary-ico">
+            <i class="bi bi-envelope-open" style="font-size:26px;color:var(--p)"></i>
+          </div>
+          <h1>Enter reset code</h1>
+          <p>6-digit code sent to<br><strong>{{ emailMasked }}</strong></p>
+        </div>
+        <div class="otp-row">
+          @for (i of otpIndices; track i) {
+            <input
+              class="otp-box"
+              [class.filled]="otpDigits[i] !== ''"
+              maxlength="1"
+              inputmode="numeric"
+              [id]="'r' + i"
+              [value]="otpDigits[i]"
+              (input)="onOtpInput($event, i)"
+              (keydown)="onOtpKey($event, i)">
+          }
+        </div>
+        <div class="timer">Expires in <span>{{ timerDisplay }}</span></div>
+        <button class="btn-main" (click)="goStep3()" [disabled]="!otpComplete">Verify code</button>
+        <button class="btn-back-s" (click)="setStep(1)">← Back</button>
+        <div class="resend-row">Didn't receive it? <button class="resend-btn" [disabled]="!resendEnabled" (click)="resendReset()">Resend</button></div>
+      </div>
+    }
+
+    <!-- ═══════ STEP 3: New Password ═══════ -->
+    @if (currentStep === 3) {
+      <div class="section on">
+        <div class="card-center">
+          <div class="ico-circle primary-ico">
+            <i class="bi bi-lock" style="font-size:26px;color:var(--p)"></i>
+          </div>
+          <h1>Create new password</h1>
+          <p>Choose a strong password you haven't used before</p>
+        </div>
+        <div class="fgrp">
+          <label>New password <span class="req">*</span></label>
+          <div class="fw">
+            <i class="bi bi-lock fi"></i>
+            <input [type]="showNp ? 'text' : 'password'" placeholder="Minimum 8 characters" [(ngModel)]="newPwd" (input)="checkPwd()" [class.err]="errors['np']">
+            <button class="eye" type="button" (click)="showNp = !showNp">
+              <i class="bi" [class.bi-eye]="!showNp" [class.bi-eye-slash]="showNp" style="font-size:15px"></i>
+            </button>
+          </div>
+          <div class="pw-bars">
+            @for (i of [1,2,3,4]; track i) {
+              <div class="pw-bar" [class]="'pw-bar' + (i <= pwdScore ? ' ' + pwdScoreClass : '')"></div>
+            }
+          </div>
+          <div class="pw-hint">{{ pwdHint }}</div>
+          <div class="ferr" [class.show]="errors['np']">Password must be at least 8 characters</div>
+        </div>
+        <div class="fgrp">
+          <label>Confirm new password <span class="req">*</span></label>
+          <div class="fw">
+            <i class="bi bi-lock fi"></i>
+            <input [type]="showNp2 ? 'text' : 'password'" placeholder="Repeat password" [(ngModel)]="confirmPwd" (input)="clearErr('np2')" [class.err]="errors['np2']">
+            <button class="eye" type="button" (click)="showNp2 = !showNp2">
+              <i class="bi" [class.bi-eye]="!showNp2" [class.bi-eye-slash]="showNp2" style="font-size:15px"></i>
+            </button>
+          </div>
+          <div class="ferr" [class.show]="errors['np2']">Passwords do not match</div>
+        </div>
+        <button class="btn-main" (click)="doReset()">
+          <i class="bi bi-check-lg" style="font-size:14px"></i>
+          Reset password
+        </button>
+        <button class="btn-back-s" (click)="setStep(2)">← Back</button>
+      </div>
+    }
+
+    <!-- ═══════ STEP 4: Success ═══════ -->
+    @if (currentStep === 4) {
+      <div class="section on" style="text-align:center;padding:16px 0">
+        <div class="ico-circle success-ico" style="margin:0 auto 16px">
+          <i class="bi bi-check-circle" style="font-size:28px;color:var(--success)"></i>
+        </div>
+        <h1 style="margin-bottom:8px">Password reset!</h1>
+        <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:24px">Your password has been updated successfully. You can now sign in with your new password.</p>
+        <button class="btn-main" (click)="goToLogin()">Go to sign in →</button>
+      </div>
+    }
+  </div>
+
+</section>

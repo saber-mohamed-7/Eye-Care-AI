@@ -1,0 +1,524 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError, BehaviorSubject } from 'rxjs';
+import { catchError, tap, timeout } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+import { User, Scan, Message, AuditLog, Notification } from './data.service';
+
+// ═══════════════════════════════════════════════════════════
+//  API Response Interfaces
+// ═══════════════════════════════════════════════════════════
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  message?: string;
+  error?: string;
+}
+
+export interface LoginResponse {
+  success: boolean;
+  token?: string;
+  user?: User;
+  error?: string;
+}
+
+export interface RegisterResponse {
+  success: boolean;
+  user?: User;
+  error?: string;
+}
+
+export interface PaginatedResponse<T> {
+  success: boolean;
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface DashboardStats {
+  totalUsers: number;
+  activeDoctors: number;
+  totalScans: number;
+  pendingScans: number;
+  pendingDoctors: number;
+  recentActivity: AuditLog[];
+}
+
+export interface ScanUploadResponse {
+  success: boolean;
+  scan?: Scan;
+  error?: string;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  API Service — Central HTTP Client
+// ═══════════════════════════════════════════════════════════
+//
+//  Usage:
+//    1. Set environment.useApi = true  when backend is ready
+//    2. Update environment.apiUrl     to your backend URL
+//    3. Inject ApiService in components / DataService
+//
+//  All methods return Observable<T>, making it easy to
+//  subscribe from components or pipe into DataService.
+// ═══════════════════════════════════════════════════════════
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+
+  private baseUrl = environment.apiUrl;
+  private tokenKey = 'eyecare_auth_token';
+
+  // Auth state observable — components can subscribe
+  private authTokenSubject = new BehaviorSubject<string | null>(this.getStoredToken());
+  public authToken$ = this.authTokenSubject.asObservable();
+
+  constructor(private http: HttpClient) {}
+
+  // ════════════════════════════════════════════
+  //  TOKEN MANAGEMENT
+  // ════════════════════════════════════════════
+
+  private getStoredToken(): string | null {
+    return localStorage.getItem(this.tokenKey);
+  }
+
+  setToken(token: string): void {
+    localStorage.setItem(this.tokenKey, token);
+    this.authTokenSubject.next(token);
+  }
+
+  clearToken(): void {
+    localStorage.removeItem(this.tokenKey);
+    this.authTokenSubject.next(null);
+  }
+
+  get isAuthenticated(): boolean {
+    return !!this.getStoredToken();
+  }
+
+  private get headers(): HttpHeaders {
+    const token = this.getStoredToken();
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+    });
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    return headers;
+  }
+
+  private get multipartHeaders(): HttpHeaders {
+    const token = this.getStoredToken();
+    let headers = new HttpHeaders();
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    // Don't set Content-Type — browser sets it with boundary for FormData
+    return headers;
+  }
+
+  // ════════════════════════════════════════════
+  //  AUTH ENDPOINTS
+  // ════════════════════════════════════════════
+
+  login(email: string, password: string, role: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
+      `${this.baseUrl}/auth/login`,
+      { email, password, role },
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      tap(res => { if (res.token) this.setToken(res.token); }),
+      catchError(this.handleError)
+    );
+  }
+
+  register(userData: Partial<User>): Observable<RegisterResponse> {
+    return this.http.post<RegisterResponse>(
+      `${this.baseUrl}/auth/register`,
+      userData,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  logout(): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(
+      `${this.baseUrl}/auth/logout`,
+      {},
+      { headers: this.headers }
+    ).pipe(
+      tap(() => this.clearToken()),
+      catchError(this.handleError)
+    );
+  }
+
+  getProfile(): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(
+      `${this.baseUrl}/auth/profile`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  updateProfile(data: Partial<User>): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(
+      `${this.baseUrl}/auth/profile`,
+      data,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  USER ENDPOINTS (Admin)
+  // ════════════════════════════════════════════
+
+  getUsers(page = 1, limit = 50): Observable<PaginatedResponse<User>> {
+    return this.http.get<PaginatedResponse<User>>(
+      `${this.baseUrl}/users?page=${page}&limit=${limit}`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  getUserById(id: string): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(
+      `${this.baseUrl}/users/${id}`,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getPatients(): Observable<ApiResponse<User[]>> {
+    return this.http.get<ApiResponse<User[]>>(
+      `${this.baseUrl}/users/patients`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  getDoctors(): Observable<ApiResponse<User[]>> {
+    return this.http.get<ApiResponse<User[]>>(
+      `${this.baseUrl}/users/doctors`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  toggleUserStatus(userId: string): Observable<ApiResponse<User>> {
+    return this.http.patch<ApiResponse<User>>(
+      `${this.baseUrl}/users/${userId}/toggle-status`,
+      {},
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  deleteUser(userId: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(
+      `${this.baseUrl}/users/${userId}`,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  DOCTOR APPROVAL ENDPOINTS
+  // ════════════════════════════════════════════
+
+  getPendingDoctors(): Observable<ApiResponse<User[]>> {
+    return this.http.get<ApiResponse<User[]>>(
+      `${this.baseUrl}/doctors/pending`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  approveDoctor(doctorId: string): Observable<ApiResponse<User>> {
+    return this.http.post<ApiResponse<User>>(
+      `${this.baseUrl}/doctors/${doctorId}/approve`,
+      {},
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  rejectDoctor(doctorId: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(
+      `${this.baseUrl}/doctors/${doctorId}/reject`,
+      {},
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  SCAN ENDPOINTS
+  // ════════════════════════════════════════════
+
+  getScans(): Observable<ApiResponse<Scan[]>> {
+    return this.http.get<ApiResponse<Scan[]>>(
+      `${this.baseUrl}/scans`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  getScanById(scanId: string): Observable<ApiResponse<Scan>> {
+    return this.http.get<ApiResponse<Scan>>(
+      `${this.baseUrl}/scans/${scanId}`,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getScansForPatient(patientId: string): Observable<ApiResponse<Scan[]>> {
+    return this.http.get<ApiResponse<Scan[]>>(
+      `${this.baseUrl}/scans/patient/${patientId}`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  getPendingScans(): Observable<ApiResponse<Scan[]>> {
+    return this.http.get<ApiResponse<Scan[]>>(
+      `${this.baseUrl}/scans/pending`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  getReviewedScans(): Observable<ApiResponse<Scan[]>> {
+    return this.http.get<ApiResponse<Scan[]>>(
+      `${this.baseUrl}/scans/reviewed`,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  /** Upload a retinal scan image for AI analysis */
+  uploadScan(imageFile: File, patientId: string): Observable<ScanUploadResponse> {
+    const formData = new FormData();
+    formData.append('image', imageFile);
+    formData.append('patientId', patientId);
+
+    return this.http.post<ScanUploadResponse>(
+      `${this.baseUrl}/scans/upload`,
+      formData,
+      { headers: this.multipartHeaders }
+    ).pipe(
+      timeout(60000), // Longer timeout for uploads
+      catchError(this.handleError)
+    );
+  }
+
+  reviewScan(scanId: string, notes: string, doctorId: string): Observable<ApiResponse<Scan>> {
+    return this.http.post<ApiResponse<Scan>>(
+      `${this.baseUrl}/scans/${scanId}/review`,
+      { notes, doctorId },
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  MESSAGE ENDPOINTS
+  // ════════════════════════════════════════════
+
+  getMessagesForUser(userId: string): Observable<ApiResponse<Message[]>> {
+    return this.http.get<ApiResponse<Message[]>>(
+      `${this.baseUrl}/messages/user/${userId}`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  getConversation(userId1: string, userId2: string): Observable<ApiResponse<Message[]>> {
+    return this.http.get<ApiResponse<Message[]>>(
+      `${this.baseUrl}/messages/conversation/${userId1}/${userId2}`,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getConversationPartners(userId: string): Observable<ApiResponse<{ user: User; lastMessage: Message }[]>> {
+    return this.http.get<ApiResponse<{ user: User; lastMessage: Message }[]>>(
+      `${this.baseUrl}/messages/partners/${userId}`,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  sendMessage(fromId: string, toId: string, fromName: string, text: string, fromRole: 'patient' | 'doctor'): Observable<ApiResponse<Message>> {
+    return this.http.post<ApiResponse<Message>>(
+      `${this.baseUrl}/messages`,
+      { fromId, toId, fromName, text, fromRole },
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  NOTIFICATION ENDPOINTS
+  // ════════════════════════════════════════════
+
+  getNotifications(userId: string): Observable<ApiResponse<Notification[]>> {
+    return this.http.get<ApiResponse<Notification[]>>(
+      `${this.baseUrl}/notifications/${userId}`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  markNotificationRead(notificationId: string): Observable<ApiResponse<null>> {
+    return this.http.patch<ApiResponse<null>>(
+      `${this.baseUrl}/notifications/${notificationId}/read`,
+      {},
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  markAllNotificationsRead(userId: string): Observable<ApiResponse<null>> {
+    return this.http.patch<ApiResponse<null>>(
+      `${this.baseUrl}/notifications/${userId}/read-all`,
+      {},
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  AUDIT LOG ENDPOINTS
+  // ════════════════════════════════════════════
+
+  getAuditLogs(page = 1, limit = 50): Observable<PaginatedResponse<AuditLog>> {
+    return this.http.get<PaginatedResponse<AuditLog>>(
+      `${this.baseUrl}/audit-logs?page=${page}&limit=${limit}`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  DASHBOARD / STATS ENDPOINTS
+  // ════════════════════════════════════════════
+
+  getDashboardStats(): Observable<ApiResponse<DashboardStats>> {
+    return this.http.get<ApiResponse<DashboardStats>>(
+      `${this.baseUrl}/dashboard/stats`,
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  REPORT ENDPOINTS
+  // ════════════════════════════════════════════
+
+  /** Download a report PDF for a specific scan */
+  downloadReport(scanId: string): Observable<Blob> {
+    const token = this.getStoredToken();
+    let headers = new HttpHeaders();
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    return this.http.get(
+      `${this.baseUrl}/reports/${scanId}/download`,
+      { headers, responseType: 'blob' }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  // ════════════════════════════════════════════
+  //  ERROR HANDLER
+  // ════════════════════════════════════════════
+
+  private handleError(error: HttpErrorResponse): Observable<never> {
+    let errorMessage = 'An unexpected error occurred';
+
+    if (error.error instanceof ErrorEvent) {
+      // Client-side / network error
+      errorMessage = `Network error: ${error.error.message}`;
+    } else {
+      // Server-side error
+      switch (error.status) {
+        case 0:
+          errorMessage = 'Unable to connect to server. Please check your internet connection.';
+          break;
+        case 400:
+          errorMessage = error.error?.message || 'Bad request. Please check your input.';
+          break;
+        case 401:
+          errorMessage = 'Session expired. Please log in again.';
+          // Could auto-redirect to login here
+          localStorage.removeItem('eyecare_auth_token');
+          break;
+        case 403:
+          errorMessage = 'You do not have permission to perform this action.';
+          break;
+        case 404:
+          errorMessage = error.error?.message || 'Resource not found.';
+          break;
+        case 422:
+          errorMessage = error.error?.message || 'Validation error.';
+          break;
+        case 500:
+          errorMessage = 'Internal server error. Please try again later.';
+          break;
+        default:
+          errorMessage = error.error?.message || `Server error (${error.status})`;
+      }
+    }
+
+    console.error('[ApiService]', errorMessage, error);
+    return throwError(() => ({ status: error.status, message: errorMessage }));
+  }
+}

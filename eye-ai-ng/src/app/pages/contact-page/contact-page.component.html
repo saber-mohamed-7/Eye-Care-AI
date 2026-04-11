@@ -1,0 +1,123 @@
+<!-- CONTACT PAGE -->
+<section class="contact-hero">
+  <div class="con">
+    <div class="sec-tag"><i class="bi bi-envelope-fill"></i> Get In Touch</div>
+    <h1>We Would Love to <span class="hl">Hear From You</span></h1>
+    <p style="margin-top:12px">Whether you have a question, partnership inquiry, or need support — our team typically responds within 2 hours.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0;padding-bottom:0">
+  <div class="con">
+    <div class="map-wrap reveal">
+      <img src="https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1200&h=400&fit=crop" alt="San Francisco skyline" class="map-img">
+      <div class="map-label"><i class="bi bi-geo-alt-fill" style="color:var(--p)"></i> EyeCare AI HQ — San Francisco, CA</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:60px">
+  <div class="con">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="ci-card reveal">
+          <div class="ci-ico" style="background:var(--pl);color:var(--p)"><i class="bi bi-envelope-fill"></i></div>
+          <div><div class="ci-title">Email Us</div><div class="ci-val"><a href="mailto:support@eyecareai.com">support&#64;eyecareai.com</a><br><a href="mailto:business@eyecareai.com">business&#64;eyecareai.com</a></div></div>
+        </div>
+        <div class="ci-card reveal" style="transition-delay:.07s">
+          <div class="ci-ico" style="background:rgba(0,184,116,.1);color:var(--success)"><i class="bi bi-telephone-fill"></i></div>
+          <div><div class="ci-title">Call Us</div><div class="ci-val">+1 (555) 123-4567<br>Mon–Fri 9am–6pm PST</div></div>
+        </div>
+        <div class="ci-card reveal" style="transition-delay:.14s">
+          <div class="ci-ico" style="background:rgba(139,92,246,.1);color:#7c3aed"><i class="bi bi-geo-alt-fill"></i></div>
+          <div><div class="ci-title">Visit Us</div><div class="ci-val">123 Health Street, Suite 400<br>San Francisco, CA 94102</div></div>
+        </div>
+        <div class="ci-card reveal" style="transition-delay:.21s">
+          <div class="ci-ico" style="background:rgba(245,166,35,.1);color:var(--warn)"><i class="bi bi-chat-dots-fill"></i></div>
+          <div><div class="ci-title">Live Chat</div><div class="ci-val">Available 24/7 via our AI assistant<br><a href="#">Open chat →</a></div></div>
+        </div>
+        <div style="padding:20px 24px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh)">
+          <div class="ci-title" style="margin-bottom:12px">Follow Us</div>
+          <div class="social-row">
+            <a class="soc-btn" href="#"><i class="bi bi-twitter-x"></i></a>
+            <a class="soc-btn" href="#"><i class="bi bi-linkedin"></i></a>
+            <a class="soc-btn" href="#"><i class="bi bi-instagram"></i></a>
+            <a class="soc-btn" href="#"><i class="bi bi-facebook"></i></a>
+            <a class="soc-btn" href="#"><i class="bi bi-youtube"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap reveal" style="transition-delay:.1s">
+        <h2 style="font-size:22px;margin-bottom:6px">Send a Message</h2>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:26px">We read every message and reply within 2 business hours.</p>
+        <form class="contact-form" (submit)="onSubmitContact($event)">
+          <div class="form-row">
+            <div class="fgrp"><label>First name <span>*</span></label><input type="text" placeholder="John" required></div>
+            <div class="fgrp"><label>Last name <span>*</span></label><input type="text" placeholder="Doe" required></div>
+          </div>
+          <div class="fgrp"><label>Email address <span>*</span></label><input type="email" placeholder="your&#64;email.com" required></div>
+          <div class="fgrp">
+            <label>Subject <span>*</span></label>
+            <div class="sel-wrap">
+              <select required>
+                <option value="">Select a subject...</option>
+                <option>General inquiry</option>
+                <option>Technical support</option>
+                <option>Partnership / sales</option>
+                <option>Press &amp; media</option>
+                <option>Career opportunities</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="fgrp"><label>Message <span>*</span></label><textarea placeholder="Tell us how we can help you..." required></textarea></div>
+          <div style="display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted)">
+            <input type="checkbox" id="privacy-chk" style="accent-color:var(--p);width:15px;height:15px;margin-top:2px;flex-shrink:0" required>
+            <label for="privacy-chk">I agree to the <a href="#" style="color:var(--p);font-weight:600">Privacy Policy</a> and consent to EyeCare AI contacting me.</label>
+          </div>
+          <button type="submit" class="btn-p" style="width:100%;justify-content:center;padding:14px" [disabled]="contactLoading">
+            @if (contactSuccess) {
+              <i class="bi bi-check-lg"></i> Message sent!
+            } @else if (contactLoading) {
+              <i class="bi bi-arrow-repeat bi-spin"></i> Sending...
+            } @else {
+              <i class="bi bi-send-fill"></i> Send Message
+            }
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- FAQ -->
+<section class="section" style="padding-top:0;padding-bottom:80px">
+  <div class="con">
+    <div class="sec-hdr reveal"><div class="sec-tag"><i class="bi bi-question-circle-fill"></i> FAQ</div><h2 class="sec-title">Frequently Asked <span class="hl">Questions</span></h2></div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q" [class.open]="activeFaq === 0" (click)="toggleFaq(0)">Is my medical data safe? <i class="bi bi-chevron-down icon"></i></button>
+        <div class="faq-a" [class.open]="activeFaq === 0">Yes. All images are encrypted end-to-end with AES-256 and automatically deleted from our servers after analysis. We are HIPAA and GDPR compliant and never share your data with third parties.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:.06s">
+        <button class="faq-q" [class.open]="activeFaq === 1" (click)="toggleFaq(1)">What types of eye images are supported? <i class="bi bi-chevron-down icon"></i></button>
+        <div class="faq-a" [class.open]="activeFaq === 1">We support retinal fundus photographs, OCT scans, and DICOM files. Supported formats include JPG, PNG, TIFF, and .dcm. Maximum file size is 10 MB per image.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:.12s">
+        <button class="faq-q" [class.open]="activeFaq === 2" (click)="toggleFaq(2)">Can EyeCare AI replace a real ophthalmologist? <i class="bi bi-chevron-down icon"></i></button>
+        <div class="faq-a" [class.open]="activeFaq === 2">No — EyeCare AI is a screening and monitoring tool, not a replacement for professional medical care. Our results are for informational purposes and should always be reviewed by a licensed ophthalmologist before any medical decisions are made.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:.18s">
+        <button class="faq-q" [class.open]="activeFaq === 3" (click)="toggleFaq(3)">How accurate is the AI detection? <i class="bi bi-chevron-down icon"></i></button>
+        <div class="faq-a" [class.open]="activeFaq === 3">Our AI achieves 95.4% accuracy for diabetic retinopathy detection, validated across 100,000+ retinal images at 40 clinical institutions including Johns Hopkins and Mayo Clinic. Accuracy varies by condition and image quality.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:.24s">
+        <button class="faq-q" [class.open]="activeFaq === 4" (click)="toggleFaq(4)">Is there a free plan? <i class="bi bi-chevron-down icon"></i></button>
+        <div class="faq-a" [class.open]="activeFaq === 4">Yes! Our Free plan includes 3 AI scans per month, basic PDF reports, and full dashboard access — with no credit card required. Upgrade to Pro for unlimited scans and teleconsultation features.</div>
+      </div>
+    </div>
+  </div>
+</section>

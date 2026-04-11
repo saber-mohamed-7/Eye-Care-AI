@@ -1,0 +1,89 @@
+<section class="login-page">
+  <div class="card">
+    <a routerLink="/" class="back-btn">
+      <span>←</span> Back to Home
+    </a>
+    <div class="logo">
+      <div class="logo-ico">
+        <i class="bi bi-eye" style="font-size:18px;color:white"></i>
+      </div>
+      <span class="logo-name">EyeCare AI</span>
+    </div>
+
+    <h2>log in</h2>
+    <p class="sub">Welcome back — choose your account type</p>
+
+    <div class="roles">
+      <button class="role-btn" [class.active]="currentRole === 'patient'" (click)="setRole('patient')">
+        <i class="bi bi-person"></i>
+        User
+      </button>
+      <button class="role-btn" [class.active]="currentRole === 'doctor'" (click)="setRole('doctor')">
+        <i class="bi bi-person-badge"></i>
+        Doctor
+      </button>
+      <button class="role-btn" [class.active]="currentRole === 'admin'" (click)="setRole('admin')">
+        <i class="bi bi-shield-lock"></i>
+        Admin
+      </button>
+    </div>
+
+    <!-- Email -->
+    <div class="fgrp">
+      <label for="email">Email address <span class="req">*</span></label>
+      <div class="field-wrap">
+        <i class="bi bi-envelope ico-r"></i>
+        <input type="email" id="email" placeholder="example@email.com" [(ngModel)]="email" (input)="clearErr('email')"
+          [class.err-state]="emailErr">
+      </div>
+      <div class="field-err" [class.show]="emailErr">Please enter a valid email address</div>
+    </div>
+
+    <!-- Password -->
+    <div class="fgrp">
+      <label for="pwd">Password <span class="req">*</span></label>
+      <div class="field-wrap">
+        <i class="bi bi-lock ico-r"></i>
+        <input [type]="showPwd ? 'text' : 'password'" id="pwd" placeholder="••••••••" [(ngModel)]="password"
+          (input)="clearErr('pwd')" [class.err-state]="pwdErr">
+        <button class="eye-toggle" type="button" (click)="togglePwd()" aria-label="Show password">
+          <i class="bi" [class.bi-eye]="!showPwd" [class.bi-eye-slash]="showPwd" style="font-size:15px"></i>
+        </button>
+      </div>
+      <div class="field-err" [class.show]="pwdErr">Please enter your password</div>
+    </div>
+
+    <div class="opts-row">
+      <label class="chk-lbl">
+        <input type="checkbox" [(ngModel)]="remember"> Remember me
+      </label>
+      <button class="forgot-link" type="button" routerLink="/otp">Forgot password?</button>
+    </div>
+
+    <button class="btn-login" id="loginBtn" (click)="doLogin()" [disabled]="loginLoading">
+      {{ loginLoading ? 'Verifying...' : 'Log in' }}
+    </button>
+
+    @if (loginError) {
+    <div class="login-error">{{ loginError }}</div>
+    }
+
+    <div class="divider"><span>or continue with</span></div>
+
+    <div class="soc-row">
+      <button class="soc-btn">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="15" height="15"
+          alt="Google">
+        Google
+      </button>
+      <button class="soc-btn">
+        <i class="bi bi-apple" style="font-size:15px"></i>
+        Apple
+      </button>
+    </div>
+
+    <p class="card-foot">
+      Don't have an account? <a routerLink="/register">Create a free account →</a>
+    </p>
+  </div>
+</section>

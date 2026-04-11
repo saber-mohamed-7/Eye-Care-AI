@@ -1,0 +1,265 @@
+<div class="app" (click)="showNotifDropdown = false">
+
+    <aside class="sidebar">
+      <div class="sb-head">
+        <div class="sb-brand">
+          <div class="sb-ico">
+            <i class="bi bi-eye" style="font-size:16px;color:white"></i>
+          </div>
+          EyeCare AI
+        </div>
+      </div>
+
+      <div class="sb-user">
+        <div class="sb-av">
+          {{currentPatient?.fname?.[0]}}{{currentPatient?.lname?.[0]}}
+        </div>
+        <div>
+          <div class="sb-name">{{currentPatient?.fname}} {{currentPatient?.lname}}</div>
+          <div class="sb-role">{{currentPatient?.email}}</div>
+          <span class="sb-badge">Patient</span>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <div class="sb-group">Main</div>
+        <button class="nav-link" [class.active]="activeLink === 'dashboard'" (click)="setActive('dashboard')">
+          <i class="bi bi-grid-fill"></i>
+          Dashboard
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'scans'" (click)="setActive('scans')">
+          <i class="bi bi-eye"></i>
+          My Scans
+          @if (pendingScans > 0) { <span class="nav-badge new">{{pendingScans}}</span> }
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'doctors'" (click)="setActive('doctors')">
+          <i class="bi bi-person-badge"></i>
+          My Doctors
+        </button>
+
+        <div class="sb-group">Account</div>
+        <button class="nav-link" [class.active]="activeLink === 'profile'" (click)="setActive('profile')">
+          <i class="bi bi-person-circle"></i>
+          Profile
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'settings'" (click)="setActive('settings')">
+          <i class="bi bi-gear"></i>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sb-foot">
+        <button class="sb-cta">
+          <i class="bi bi-chat-dots" style="font-size:14px"></i>
+          Chat with AI
+        </button>
+        <button class="logout-btn" (click)="signOut()">
+          <i class="bi bi-box-arrow-right" style="font-size:14px"></i>
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="tb-title">
+            @if (activeLink === 'dashboard') { Dashboard }
+            @else if (activeLink === 'scans') { My Scans }
+            @else if (activeLink === 'doctors') { My Doctors }
+            @else if (activeLink === 'profile') { My Profile }
+            @else if (activeLink === 'settings') { Settings }
+          </div>
+          <div class="tb-sub">
+            @if (activeLink === 'dashboard') { Welcome back, {{patientName}}! Here's your eye health overview. }
+            @else if (activeLink === 'scans') { View all your eye scan results }
+            @else if (activeLink === 'doctors') { Your care team }
+            @else if (activeLink === 'profile') { Manage your personal information }
+            @else if (activeLink === 'settings') { Configure your preferences }
+          </div>
+        </div>
+        <div class="tb-acts">
+          <div class="icon-btn notif-btn" (click)="toggleNotifications(); $event.stopPropagation()">
+            <i class="bi bi-bell" style="font-size:18px"></i>
+            @if (unreadCount > 0) { <div class="notif-dot">{{unreadCount}}</div> }
+
+            @if (showNotifDropdown) {
+              <div class="notif-dropdown" (click)="$event.stopPropagation()">
+                <div class="nd-hdr">
+                  <span class="nd-title">Notifications</span>
+                  <button class="nd-mark" (click)="markAllRead()">Mark all read</button>
+                </div>
+                @for (n of notifications; track n.text; let i = $index) {
+                  <div class="nd-item" [class.nd-unread]="!n.read" (click)="markNotifRead(i)">
+                    <div class="nd-dot" [style.background]="n.read ? 'var(--border)' : 'var(--p)'"></div>
+                    <div>
+                      <div class="nd-text">{{n.text}}</div>
+                      <div class="nd-time">{{n.time}}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <a class="tb-scan-btn" routerLink="/upload">
+            <i class="bi bi-plus-lg" style="font-size:14px"></i>
+            New scan
+          </a>
+        </div>
+      </div>
+
+      <!-- ══════ DASHBOARD ══════ -->
+      @if (activeLink === 'dashboard') {
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="sc-top"><span class="sc-label">Total scans</span>
+              <div class="sc-icon" style="background:var(--pl)"><i class="bi bi-eye" style="color:var(--p)"></i></div></div>
+            <div class="sc-value">{{totalScans}}</div>
+            <div class="sc-delta up">{{completedScans}} reviewed</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top"><span class="sc-label">Health score</span>
+              <div class="sc-icon" style="background:var(--success-bg)"><i class="bi bi-heart-pulse" style="color:var(--success)"></i></div></div>
+            <div class="sc-value" style="color:var(--success)">{{healthScore}}<span style="font-size:16px;color:var(--muted)">/100</span></div>
+            <div class="sc-delta up">Computed from scan results</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top"><span class="sc-label">Pending scans</span>
+              <div class="sc-icon" style="background:var(--warn-bg)"><i class="bi bi-clock-history" style="color:var(--warn)"></i></div></div>
+            <div class="sc-value" style="color:var(--warn)">{{pendingScans}}</div>
+            <div class="sc-delta">Awaiting doctor review</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top"><span class="sc-label">Active alerts</span>
+              <div class="sc-icon" style="background:var(--danger-bg)"><i class="bi bi-exclamation-triangle" style="color:var(--danger)"></i></div></div>
+            <div class="sc-value" style="color:var(--danger)">{{myScans.filter(s => s.risk === 'high').length}}</div>
+            <div class="sc-delta">High-risk results</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Confidence trend</span><span style="font-size:12px;color:var(--muted)">Based on scan history</span></div>
+            <div class="chart-wrap">
+              <svg class="chart-svg" viewBox="0 0 400 130" preserveAspectRatio="none">
+                <defs><linearGradient id="patGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#185fa5" stop-opacity=".15"/><stop offset="100%" stop-color="#185fa5" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="32" x2="400" y2="32" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="0" y1="65" x2="400" y2="65" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="0" y1="98" x2="400" y2="98" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <polygon fill="url(#patGrad)" [attr.points]="chartArea"/>
+                <polyline fill="none" stroke="#185fa5" stroke-width="2.5" [attr.points]="chartLine"/>
+                <circle [attr.cx]="chartLastX" [attr.cy]="chartLastY" r="5" fill="#185fa5" stroke="white" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="chart-labels">@for (l of chartLabels; track l) { <span>{{l}}</span> }</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Recent Scans</span><button class="panel-link" (click)="setActive('scans')">View all →</button></div>
+            @for (s of myScans; track s.id; let i = $index) {
+              @if (i < 3) {
+                <div class="scan-item">
+                  <div class="scan-top">
+                    <div><strong>{{s.id}}</strong></div>
+                    <span class="badge" [class.b-ok]="s.status==='reviewed'" [class.b-warn]="s.status==='pending'">{{s.status | titlecase}}</span>
+                  </div>
+                  <div class="scan-result">{{s.result}}</div>
+                  <div class="scan-date">{{s.date}} · {{s.confidence}}% confidence</div>
+                </div>
+              }
+            }
+            @if (myScans.length === 0) {
+              <div class="empty-state"><div class="empty-text">No scans yet. Upload your first scan!</div></div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ══════ MY SCANS ══════ -->
+      @if (activeLink === 'scans') {
+        <div class="panel">
+          <div class="panel-hdr"><span class="panel-title">All Scans ({{totalScans}})</span></div>
+          <div class="table-wrap">
+            <table class="admin-table full-table">
+              <thead><tr><th>Scan ID</th><th>Date</th><th>Result</th><th>Confidence</th><th>Risk</th><th>Status</th><th>Doctor Notes</th></tr></thead>
+              <tbody>
+                @for (s of myScans; track s.id) {
+                  <tr>
+                    <td><strong>{{s.id}}</strong></td>
+                    <td class="td-muted">{{s.date}}</td>
+                    <td>{{s.result}}</td>
+                    <td><span class="badge" [class.b-ok]="s.confidence > 90" [class.b-warn]="s.confidence > 80 && s.confidence <= 90" [class.b-danger]="s.confidence <= 80">{{s.confidence}}%</span></td>
+                    <td><span class="badge" [class.b-danger]="s.risk==='high'" [class.b-warn]="s.risk==='medium'" [class.b-ok]="s.risk==='low'">{{s.risk | titlecase}}</span></td>
+                    <td><span class="badge" [class.b-ok]="s.status==='reviewed'" [class.b-warn]="s.status==='pending'">{{s.status | titlecase}}</span></td>
+                    <td class="td-muted">{{s.doctorNotes || 'Awaiting review'}}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (myScans.length === 0) {
+            <div class="empty-state"><div class="empty-text">No scans yet</div></div>
+          }
+        </div>
+      }
+
+      <!-- ══════ MY DOCTORS ══════ -->
+      @if (activeLink === 'doctors') {
+        <div class="doctor-grid">
+          @for (d of myDoctors; track d.id) {
+            <div class="doctor-card">
+              <div class="dc-header">
+                <div class="dc-av" [style.background]="getUserColor(d)">{{getInitials(d)}}</div>
+              </div>
+              <div class="dc-name">Dr. {{d.fname}} {{d.lname}}</div>
+              <div class="dc-spec">{{d.specialty || 'Ophthalmologist'}}</div>
+              <div class="dc-email">{{d.email}}</div>
+              <div class="dc-stats">
+                <div class="dc-stat"><strong>{{d.experience || '—'}}</strong><span>Years Exp.</span></div>
+                <div class="dc-stat"><strong>{{d.hospital || '—'}}</strong><span>Hospital</span></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ══════ PROFILE ══════ -->
+      @if (activeLink === 'profile') {
+        <div class="panel" style="max-width:600px">
+          <div class="panel-hdr"><span class="panel-title">Personal Information</span></div>
+          <div class="profile-card">
+            <div class="dc-av" style="width:64px;height:64px;font-size:22px;margin:0 auto 12px" [style.background]="'var(--p)'">
+              {{currentPatient?.fname?.[0]}}{{currentPatient?.lname?.[0]}}
+            </div>
+            <h3 style="text-align:center;margin-bottom:4px">{{currentPatient?.fname}} {{currentPatient?.lname}}</h3>
+            <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px">Patient Account</p>
+            <div class="summary">
+              <div class="sum-row"><span class="sum-lbl">Email</span><span class="sum-val">{{currentPatient?.email}}</span></div>
+              <div class="sum-row"><span class="sum-lbl">Date of Birth</span><span class="sum-val">{{currentPatient?.dob || '—'}}</span></div>
+              <div class="sum-row"><span class="sum-lbl">Gender</span><span class="sum-val">{{currentPatient?.gender || '—'}}</span></div>
+              <div class="sum-row"><span class="sum-lbl">Blood Type</span><span class="sum-val">{{currentPatient?.bloodType || '—'}}</span></div>
+              <div class="sum-row"><span class="sum-lbl">Joined</span><span class="sum-val">{{currentPatient?.joinedDate}}</span></div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ══════ SETTINGS ══════ -->
+      @if (activeLink === 'settings') {
+        <div class="settings-grid" style="max-width:500px">
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Notification Preferences</span></div>
+            <div class="setting-list">
+              <div class="setting-item"><div><div class="setting-label">Email Notifications</div><div class="setting-desc">Receive scan results via email</div></div>
+                <label class="toggle"><input type="checkbox" [(ngModel)]="emailNotifs"><span class="toggle-slider"></span></label></div>
+              <div class="setting-item"><div><div class="setting-label">SMS Alerts</div><div class="setting-desc">Get text alerts for results</div></div>
+                <label class="toggle"><input type="checkbox" [(ngModel)]="smsNotifs"><span class="toggle-slider"></span></label></div>
+              <div class="setting-item"><div><div class="setting-label">Result Alerts</div><div class="setting-desc">Alert when scan results are ready</div></div>
+                <label class="toggle"><input type="checkbox" [(ngModel)]="resultAlerts"><span class="toggle-slider"></span></label></div>
+            </div>
+          </div>
+        </div>
+      }
+    </main>
+
+</div>
