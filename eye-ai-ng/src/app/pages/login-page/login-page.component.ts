@@ -14,13 +14,13 @@ type Role = 'patient' | 'doctor' | 'admin';
 })
 export class LoginPageComponent {
   currentRole: Role = 'patient';
-  email = '';
+  identifier = '';
   password = '';
   remember = false;
   showPwd = false;
   loginLoading = false;
 
-  emailErr = false;
+  identifierErr = false;
   pwdErr = false;
   loginError = '';
 
@@ -35,8 +35,8 @@ export class LoginPageComponent {
     this.showPwd = !this.showPwd;
   }
 
-  clearErr(field: 'email' | 'pwd'): void {
-    if (field === 'email') this.emailErr = false;
+  clearErr(field: 'identifier' | 'pwd'): void {
+    if (field === 'identifier') this.identifierErr = false;
     if (field === 'pwd') this.pwdErr = false;
     this.loginError = '';
   }
@@ -44,8 +44,8 @@ export class LoginPageComponent {
   doLogin(): void {
     let valid = true;
 
-    if (!this.email.includes('@')) {
-      this.emailErr = true;
+    if (!this.identifier.trim()) {
+      this.identifierErr = true;
       valid = false;
     }
 
@@ -60,7 +60,7 @@ export class LoginPageComponent {
     this.loginError = '';
 
     setTimeout(() => {
-      const result = this.data.login(this.email, this.password, this.currentRole);
+      const result = this.data.login(this.identifier, this.password, this.currentRole);
 
       if (!result.success) {
         this.loginLoading = false;

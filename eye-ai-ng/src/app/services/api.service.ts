@@ -124,10 +124,11 @@ export class ApiService {
   //  AUTH ENDPOINTS
   // ════════════════════════════════════════════
 
-  login(email: string, password: string, role: string): Observable<LoginResponse> {
+  /** Login with email or username */
+  login(identifier: string, password: string, role: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(
       `${this.baseUrl}/auth/login`,
-      { email, password, role },
+      { identifier, password, role },
       { headers: this.headers }
     ).pipe(
       timeout(environment.requestTimeout),
@@ -154,6 +155,76 @@ export class ApiService {
       { headers: this.headers }
     ).pipe(
       tap(() => this.clearToken()),
+      catchError(this.handleError)
+    );
+  }
+  //  FORGOT PASSWORD / OTP / RESET ENDPOINTS
+  // ════════════════════════════════════════════
+
+  /** Step 1: Request OTP — sends code to user's email */
+  forgotPassword(identifier: string): Observable<ApiResponse<{ maskedEmail: string }>> {
+    return this.http.post<ApiResponse<{ maskedEmail: string }>>(
+      `${this.baseUrl}/auth/forgot-password`,
+      { identifier },
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  /** Step 2: Verify OTP code */
+  verifyOtp(identifier: string, otpCode: string): Observable<ApiResponse<{ resetToken: string }>> {
+    return this.http.post<ApiResponse<{ resetToken: string }>>(
+      `${this.baseUrl}/auth/verify-otp`,
+      { identifier, otpCode },
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  /** Resend OTP code */
+  resendOtp(identifier: string): Observable<ApiResponse<{ maskedEmail: string; resendCount: number }>> {
+    return this.http.post<ApiResponse<{ maskedEmail: string; resendCount: number }>>(
+      `${this.baseUrl}/auth/resend-otp`,
+      { identifier },
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  /** Step 3: Reset password with the reset token from OTP verification */
+  resetPassword(resetToken: string, newPassword: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(
+      `${this.baseUrl}/auth/reset-password`,
+      { resetToken, newPassword },
+      { headers: this.headers }
+    ).pipe(
+      timeout(environment.requestTimeout),
+      catchError(this.handleError)
+    );
+  }
+
+  /** Check if username is available */
+  checkUsername(username: string): Observable<ApiResponse<{ available: boolean }>> {
+    return this.http.get<ApiResponse<{ available: boolean }>>(
+      `${this.baseUrl}/auth/check-username/${username}`,
+      { headers: this.headers }
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  /** Check if email is available */
+  checkEmail(email: string): Observable<ApiResponse<{ available: boolean }>> {
+    return this.http.get<ApiResponse<{ available: boolean }>>(
+      `${this.baseUrl}/auth/check-email/${email}`,
+      { headers: this.headers }
+    ).pipe(
       catchError(this.handleError)
     );
   }

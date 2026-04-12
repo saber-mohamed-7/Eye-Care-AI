@@ -93,6 +93,13 @@ h2 { font-size:22px; font-weight:700; text-align:center; margin-bottom:4px; }
 .pw-bar.g { background:#3b6d11; }
 .pw-hint { font-size:11px; color:var(--muted); margin-top:3px; }
 
+/* Password Requirements */
+.pwd-reqs { margin-top:10px; display:flex; flex-direction:column; gap:4px; }
+.pwd-req { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; transition:.2s; }
+.pwd-req i { font-size:12px; }
+.pwd-req.met { color:var(--success); }
+.pwd-req.met i { color:var(--success); }
+
 /* Tags */
 .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .tag { padding:5px 12px; border:1.5px solid var(--border); border-radius:50px; font-size:12px; font-weight:600; color:var(--muted); background:var(--card); cursor:pointer; transition:all .15s; user-select:none; }

@@ -10,6 +10,7 @@ import { ApiService } from './api.service';
 
 export interface User {
   id: string;
+  username: string;
   fname: string;
   lname: string;
   email: string;
@@ -98,7 +99,7 @@ export class DataService {
 
   private api = inject(ApiService);
 
-  private static readonly SEED_VERSION = '2';
+  private static readonly SEED_VERSION = '3';
 
   constructor() {
     if (!this.useApi) {
@@ -149,16 +150,16 @@ export class DataService {
     const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
     this.users = [
-      { id: 'admin-1', fname: 'Mahmoud', lname: 'Kamal', email: 'admin@eyecare.ai', password: 'admin123', role: 'admin', status: 'active', joinedDate: 'Jan 1, 2025' },
-      { id: 'doc-1', fname: 'Eman', lname: 'Hosny', email: 'eman@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Feb 10, 2025', specialty: 'Ophthalmologist', licenseNo: 'MD-78451', hospital: 'Cairo Eye Hospital', experience: '12' },
-      { id: 'doc-2', fname: 'Omar', lname: 'Tarek', email: 'omar.t@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Mar 5, 2025', specialty: 'Retina Specialist', licenseNo: 'MD-55210', hospital: 'Nile Medical Center', experience: '8' },
-      { id: 'doc-3', fname: 'Hana', lname: 'Samir', email: 'hana.s@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Apr 20, 2025', specialty: 'Glaucoma Specialist', licenseNo: 'MD-33098', hospital: 'Alexandria Eye Clinic', experience: '10' },
-      { id: 'pat-1', fname: 'Ahmed', lname: 'Hassan', email: 'ahmed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'May 12, 2025', dob: '1985-03-22', gender: 'Male', bloodType: 'A+' },
-      { id: 'pat-2', fname: 'Sara', lname: 'Ahmed', email: 'sara@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jun 3, 2025', dob: '1990-08-15', gender: 'Female', bloodType: 'O+' },
-      { id: 'pat-3', fname: 'Laila', lname: 'Mansour', email: 'laila@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jul 18, 2025', dob: '1978-11-05', gender: 'Female', bloodType: 'B+' },
-      { id: 'pat-4', fname: 'Mohamed', lname: 'Khaled', email: 'mohamed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Aug 1, 2025', dob: '1992-01-30', gender: 'Male', bloodType: 'AB+' },
-      { id: 'pat-5', fname: 'Nour', lname: 'El-Din', email: 'nour@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Sep 14, 2025', dob: '1988-06-10', gender: 'Female', bloodType: 'A-' },
-      { id: 'pat-6', fname: 'Fatima', lname: 'Youssef', email: 'fatima@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Oct 22, 2025', dob: '1995-04-18', gender: 'Female', bloodType: 'O-' },
+      { id: 'admin-1', username: 'admin', fname: 'Mahmoud', lname: 'Kamal', email: 'admin@eyecare.ai', password: 'admin123', role: 'admin', status: 'active', joinedDate: 'Jan 1, 2025' },
+      { id: 'doc-1', username: 'dr.eman', fname: 'Eman', lname: 'Hosny', email: 'eman@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Feb 10, 2025', specialty: 'Ophthalmologist', licenseNo: 'MD-78451', hospital: 'Cairo Eye Hospital', experience: '12' },
+      { id: 'doc-2', username: 'dr.omar', fname: 'Omar', lname: 'Tarek', email: 'omar.t@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Mar 5, 2025', specialty: 'Retina Specialist', licenseNo: 'MD-55210', hospital: 'Nile Medical Center', experience: '8' },
+      { id: 'doc-3', username: 'dr.hana', fname: 'Hana', lname: 'Samir', email: 'hana.s@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Apr 20, 2025', specialty: 'Glaucoma Specialist', licenseNo: 'MD-33098', hospital: 'Alexandria Eye Clinic', experience: '10' },
+      { id: 'pat-1', username: 'ahmed_h', fname: 'Ahmed', lname: 'Hassan', email: 'ahmed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'May 12, 2025', dob: '1985-03-22', gender: 'Male', bloodType: 'A+' },
+      { id: 'pat-2', username: 'sara_a', fname: 'Sara', lname: 'Ahmed', email: 'sara@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jun 3, 2025', dob: '1990-08-15', gender: 'Female', bloodType: 'O+' },
+      { id: 'pat-3', username: 'laila_m', fname: 'Laila', lname: 'Mansour', email: 'laila@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jul 18, 2025', dob: '1978-11-05', gender: 'Female', bloodType: 'B+' },
+      { id: 'pat-4', username: 'mohamed_k', fname: 'Mohamed', lname: 'Khaled', email: 'mohamed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Aug 1, 2025', dob: '1992-01-30', gender: 'Male', bloodType: 'AB+' },
+      { id: 'pat-5', username: 'nour_d', fname: 'Nour', lname: 'El-Din', email: 'nour@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Sep 14, 2025', dob: '1988-06-10', gender: 'Female', bloodType: 'A-' },
+      { id: 'pat-6', username: 'fatima_y', fname: 'Fatima', lname: 'Youssef', email: 'fatima@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Oct 22, 2025', dob: '1995-04-18', gender: 'Female', bloodType: 'O-' },
     ];
 
     this.scans = [
@@ -204,12 +205,15 @@ export class DataService {
   //  wrapped in Observable for consistent API.
   // ════════════════════════════════════════════════════════
 
-  login(email: string, password: string, role: 'patient' | 'doctor' | 'admin'): { success: boolean; user?: User; error?: string } {
+  login(identifier: string, password: string, role: 'patient' | 'doctor' | 'admin'): { success: boolean; user?: User; error?: string } {
     // ── Offline mode (localStorage) ──
-    const user = this.users.find(u => u.email === email && u.role === role);
+    // Support login by email OR username
+    const user = this.users.find(u =>
+      (u.email === identifier || u.username === identifier) && u.role === role
+    );
 
     if (!user) {
-      return { success: false, error: 'No account found with this email and role.' };
+      return { success: false, error: 'No account found with this email/username and role.' };
     }
     if (user.password !== password) {
       return { success: false, error: 'Incorrect password. Please try again.' };
@@ -250,6 +254,7 @@ export class DataService {
 
     const newUser: User = {
       id,
+      username: userData.username || '',
       fname: userData.fname || '',
       lname: userData.lname || '',
       email: userData.email || '',
@@ -285,6 +290,42 @@ export class DataService {
 
     this.save();
     return newUser;
+  }
+
+  /** Find user by email or username */
+  findUserByIdentifier(identifier: string): User | undefined {
+    return this.users.find(u => u.email === identifier || u.username === identifier);
+  }
+
+  /** Update user profile (editable fields only) */
+  updateProfile(userId: string, data: Partial<User>): User | null {
+    const user = this.users.find(u => u.id === userId);
+    if (!user) return null;
+
+    // Only allow updating safe fields
+    if (data.username !== undefined) user.username = data.username;
+    if (data.fname !== undefined) user.fname = data.fname;
+    if (data.lname !== undefined) user.lname = data.lname;
+    if (data.phone !== undefined) user.phone = data.phone;
+    if (data.dob !== undefined) user.dob = data.dob;
+    if (data.gender !== undefined) user.gender = data.gender;
+    if (data.bloodType !== undefined) user.bloodType = data.bloodType;
+
+    this.currentUser = user;
+    localStorage.setItem('eyecare_current_user', JSON.stringify(user));
+    this.addLog(`${user.fname} ${user.lname} updated profile`, `${user.fname} ${user.lname}`, 'user');
+    this.save();
+    return user;
+  }
+
+  /** Reset user password by email or username */
+  resetPassword(identifier: string, newPassword: string): boolean {
+    const user = this.findUserByIdentifier(identifier);
+    if (!user) return false;
+    user.password = newPassword;
+    this.addLog(`Password reset for ${user.fname} ${user.lname}`, 'System', 'security');
+    this.save();
+    return true;
   }
 
   /**

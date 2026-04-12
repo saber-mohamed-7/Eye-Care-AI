@@ -58,6 +58,13 @@
 .pw-bar.g { background:var(--success); }
 .pw-hint { font-size:11px; color:var(--muted); margin-top:3px; }
 
+/* Password Requirements */
+.pwd-reqs { margin-top:10px; display:flex; flex-direction:column; gap:4px; }
+.pwd-req { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; transition:.2s; }
+.pwd-req i { font-size:12px; }
+.pwd-req.met { color:var(--success); }
+.pwd-req.met i { color:var(--success); }
+
 /* Buttons */
 .btn-main { width:100%; padding:12px; background:var(--p); border:none; border-radius:var(--rsm); font-family:inherit; font-size:15px; font-weight:700; color:#fff; cursor:pointer; transition:.15s; display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:9px; }
 .btn-main:hover { background:var(--pd); }
@@ -75,6 +82,8 @@
 .resend-row { text-align:center; font-size:13px; color:var(--muted); margin-top:10px; }
 .resend-btn { background:none; border:none; color:var(--p); font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; }
 .resend-btn:disabled { color:var(--muted); font-weight:400; cursor:not-allowed; }
+.resend-link { color:var(--p); font-weight:700; font-size:13px; text-decoration:none; }
+.resend-link:hover { text-decoration:underline; }
 .footer-lnk { text-align:center; font-size:13px; color:var(--muted); margin-top:16px; }
 .footer-lnk a { color:var(--p); font-weight:700; cursor:pointer; text-decoration:none; }
 

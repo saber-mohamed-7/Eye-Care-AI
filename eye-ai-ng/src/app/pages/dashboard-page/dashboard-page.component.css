@@ -127,6 +127,34 @@
 .sum-lbl { color:var(--muted); font-weight:600; }
 .sum-val { font-weight:700; }
 
+/* Edit Profile Button */
+.edit-profile-btn { display:flex; align-items:center; gap:6px; padding:8px 16px; border:1.5px solid var(--p); border-radius:var(--rsm); font-size:13px; font-weight:600; color:var(--p); background:var(--pl); cursor:pointer; transition:.15s; }
+.edit-profile-btn:hover { background:var(--p); color:#fff; }
+
+/* Profile Success Message */
+.profile-success { display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--success-bg); border:1px solid rgba(59,109,17,.2); border-radius:var(--rsm); font-size:13px; font-weight:600; color:var(--success); margin-bottom:16px; animation:fadeIn .3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+
+/* Profile Form */
+.profile-form { display:flex; flex-direction:column; gap:14px; }
+.pf-group { display:flex; flex-direction:column; gap:5px; }
+.pf-group label { font-size:12px; font-weight:700; color:var(--muted); }
+.pf-readonly { font-weight:400; font-size:10px; color:var(--muted); opacity:.7; }
+.pf-row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.pf-fw { position:relative; }
+.pf-fw input, .pf-fw select { width:100%; padding:11px 12px 11px 36px; border:1.5px solid var(--border); border-radius:var(--rsm); font-family:inherit; font-size:14px; background:var(--card); color:var(--text); outline:none; transition:.15s; }
+.pf-fw select { padding-left:12px; appearance:none; }
+.pf-fw input:focus, .pf-fw select:focus { border-color:var(--p); box-shadow:0 0 0 3px var(--pl); }
+.pf-fw.disabled input { background:var(--bg); color:var(--muted); cursor:not-allowed; border-color:var(--border); }
+.pf-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:14px; color:var(--muted); pointer-events:none; }
+
+/* Profile Actions */
+.pf-actions { display:flex; gap:10px; margin-top:8px; }
+.pf-cancel { flex:0 0 auto; padding:11px 24px; border:1.5px solid var(--border); border-radius:var(--rsm); font-family:inherit; font-size:14px; font-weight:600; background:var(--card); color:var(--muted); cursor:pointer; transition:.15s; }
+.pf-cancel:hover { border-color:var(--p); color:var(--p); }
+.pf-save { flex:1; padding:12px; background:var(--p); border:none; border-radius:var(--rsm); font-family:inherit; font-size:14px; font-weight:700; color:#fff; cursor:pointer; transition:.15s; display:flex; align-items:center; justify-content:center; gap:6px; }
+.pf-save:hover { background:var(--pd); }
+
 /* ── SETTINGS ── */
 .settings-grid { display:flex; flex-direction:column; gap:18px; }
 .setting-list { display:flex; flex-direction:column; }

@@ -28,15 +28,15 @@
       </button>
     </div>
 
-    <!-- Email -->
+    <!-- Email or Username -->
     <div class="fgrp">
-      <label for="email">Email address <span class="req">*</span></label>
+      <label for="identifier">Email or Username <span class="req">*</span></label>
       <div class="field-wrap">
-        <i class="bi bi-envelope ico-r"></i>
-        <input type="email" id="email" placeholder="example@email.com" [(ngModel)]="email" (input)="clearErr('email')"
-          [class.err-state]="emailErr">
+        <i class="bi bi-person-circle ico-r"></i>
+        <input type="text" id="identifier" placeholder="Email or username" [(ngModel)]="identifier" (input)="clearErr('identifier')"
+          [class.err-state]="identifierErr">
       </div>
-      <div class="field-err" [class.show]="emailErr">Please enter a valid email address</div>
+      <div class="field-err" [class.show]="identifierErr">Please enter your email or username</div>
     </div>
 
     <!-- Password -->
@@ -57,7 +57,7 @@
       <label class="chk-lbl">
         <input type="checkbox" [(ngModel)]="remember"> Remember me
       </label>
-      <button class="forgot-link" type="button" routerLink="/otp">Forgot password?</button>
+      <button class="forgot-link" type="button" routerLink="/forget-password">Forgot password?</button>
     </div>
 
     <button class="btn-login" id="loginBtn" (click)="doLogin()" [disabled]="loginLoading">

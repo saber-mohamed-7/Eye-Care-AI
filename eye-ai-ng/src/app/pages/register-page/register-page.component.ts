@@ -24,6 +24,7 @@ export class RegisterPageComponent {
   // Step 1 fields
   fname = '';
   lname = '';
+  username = '';
   regEmail = '';
   pwd = '';
   cpwd = '';
@@ -34,6 +35,13 @@ export class RegisterPageComponent {
   pwdScore = 0;
   pwdScoreClass = '';
   pwdHint = 'Enter a password to check strength';
+
+  // Password requirements
+  hasMinLength = false;
+  hasUppercase = false;
+  hasLowercase = false;
+  hasNumber = false;
+  hasSymbol = false;
 
   // Step 2 fields (patient)
   dob = '';
@@ -80,6 +88,7 @@ export class RegisterPageComponent {
   // Errors
   errors: Record<string, boolean> = {};
   emailTaken = false;
+  usernameTaken = false;
 
   constructor(private router: Router, private data: DataService) {}
 
@@ -94,15 +103,22 @@ export class RegisterPageComponent {
 
   setStep(step: number): void { this.currentStep = step; }
   setRole(role: Role): void { this.currentRole = role; }
-  clearErr(field: string): void { this.errors[field] = false; this.emailTaken = false; }
+  clearErr(field: string): void { this.errors[field] = false; this.emailTaken = false; this.usernameTaken = false; }
 
   checkPwd(): void {
     const v = this.pwd;
+
+    this.hasMinLength = v.length >= 8;
+    this.hasUppercase = /[A-Z]/.test(v);
+    this.hasLowercase = /[a-z]/.test(v);
+    this.hasNumber = /[0-9]/.test(v);
+    this.hasSymbol = /[^A-Za-z0-9]/.test(v);
+
     let score = 0;
-    if (v.length >= 8) score++;
-    if (/[A-Z]/.test(v)) score++;
-    if (/[0-9]/.test(v)) score++;
-    if (/[^A-Za-z0-9]/.test(v)) score++;
+    if (this.hasMinLength) score++;
+    if (this.hasUppercase) score++;
+    if (this.hasNumber) score++;
+    if (this.hasSymbol) score++;
 
     this.pwdScore = score;
     this.pwdScoreClass = score <= 1 ? 'w' : score <= 2 ? 'f' : 'g';
@@ -116,6 +132,10 @@ export class RegisterPageComponent {
     this.clearErr('pwd');
   }
 
+  get allPwdRequirementsMet(): boolean {
+    return this.hasMinLength && this.hasUppercase && this.hasLowercase && this.hasNumber && this.hasSymbol;
+  }
+
   togglePwd(): void { this.showPwd = !this.showPwd; }
 
   goStep2(): void {
@@ -123,15 +143,25 @@ export class RegisterPageComponent {
 
     if (!this.fname.trim()) { this.errors['fname'] = true; ok = false; }
     if (!this.lname.trim()) { this.errors['lname'] = true; ok = false; }
+    if (!this.username.trim()) { this.errors['username'] = true; ok = false; }
     if (!this.regEmail.includes('@')) { this.errors['email'] = true; ok = false; }
-    if (this.pwd.length < 8) { this.errors['pwd'] = true; ok = false; }
+    if (!this.allPwdRequirementsMet) { this.errors['pwd'] = true; ok = false; }
     if (this.pwd !== this.cpwd) { this.errors['cpwd'] = true; ok = false; }
 
     // Check if email already exists
     if (ok) {
-      const existing = this.data.getUsers().find(u => u.email === this.regEmail);
-      if (existing) {
+      const existingEmail = this.data.getUsers().find(u => u.email === this.regEmail);
+      if (existingEmail) {
         this.emailTaken = true;
+        ok = false;
+      }
+    }
+
+    // Check if username already exists
+    if (ok) {
+      const existingUsername = this.data.getUsers().find(u => u.username === this.username);
+      if (existingUsername) {
+        this.usernameTaken = true;
         ok = false;
       }
     }
@@ -164,6 +194,7 @@ export class RegisterPageComponent {
       this.data.register({
         fname: this.fname,
         lname: this.lname,
+        username: this.username,
         email: this.regEmail,
         password: this.pwd,
         role: this.currentRole,

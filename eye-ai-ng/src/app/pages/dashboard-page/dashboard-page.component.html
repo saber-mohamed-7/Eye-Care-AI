@@ -225,21 +225,130 @@
 
       <!-- ══════ PROFILE ══════ -->
       @if (activeLink === 'profile') {
-        <div class="panel" style="max-width:600px">
-          <div class="panel-hdr"><span class="panel-title">Personal Information</span></div>
+        <div class="panel" style="max-width:640px">
+          <div class="panel-hdr">
+            <span class="panel-title">Personal Information</span>
+            @if (!editingProfile) {
+              <button class="edit-profile-btn" (click)="startEditProfile()">
+                <i class="bi bi-pencil-square" style="font-size:14px"></i> Edit Profile
+              </button>
+            }
+          </div>
+
+          @if (profileSaved) {
+            <div class="profile-success">
+              <i class="bi bi-check-circle-fill" style="font-size:14px"></i>
+              Profile updated successfully!
+            </div>
+          }
+
           <div class="profile-card">
             <div class="dc-av" style="width:64px;height:64px;font-size:22px;margin:0 auto 12px" [style.background]="'var(--p)'">
               {{currentPatient?.fname?.[0]}}{{currentPatient?.lname?.[0]}}
             </div>
             <h3 style="text-align:center;margin-bottom:4px">{{currentPatient?.fname}} {{currentPatient?.lname}}</h3>
-            <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px">Patient Account</p>
-            <div class="summary">
-              <div class="sum-row"><span class="sum-lbl">Email</span><span class="sum-val">{{currentPatient?.email}}</span></div>
-              <div class="sum-row"><span class="sum-lbl">Date of Birth</span><span class="sum-val">{{currentPatient?.dob || '—'}}</span></div>
-              <div class="sum-row"><span class="sum-lbl">Gender</span><span class="sum-val">{{currentPatient?.gender || '—'}}</span></div>
-              <div class="sum-row"><span class="sum-lbl">Blood Type</span><span class="sum-val">{{currentPatient?.bloodType || '—'}}</span></div>
-              <div class="sum-row"><span class="sum-lbl">Joined</span><span class="sum-val">{{currentPatient?.joinedDate}}</span></div>
-            </div>
+            <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:4px">&#64;{{currentPatient?.username}}</p>
+            <p style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:20px">Patient Account</p>
+
+            @if (!editingProfile) {
+              <!-- View Mode -->
+              <div class="summary">
+                <div class="sum-row"><span class="sum-lbl">Username</span><span class="sum-val">&#64;{{currentPatient?.username || '—'}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">First Name</span><span class="sum-val">{{currentPatient?.fname}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Last Name</span><span class="sum-val">{{currentPatient?.lname}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Email</span><span class="sum-val">{{currentPatient?.email}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Phone</span><span class="sum-val">{{currentPatient?.phone || '—'}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Date of Birth</span><span class="sum-val">{{currentPatient?.dob || '—'}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Gender</span><span class="sum-val">{{currentPatient?.gender || '—'}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Blood Type</span><span class="sum-val">{{currentPatient?.bloodType || '—'}}</span></div>
+                <div class="sum-row"><span class="sum-lbl">Joined</span><span class="sum-val">{{currentPatient?.joinedDate}}</span></div>
+              </div>
+            } @else {
+              <!-- Edit Mode -->
+              <div class="profile-form">
+                <div class="pf-group">
+                  <label>Username</label>
+                  <div class="pf-fw">
+                    <i class="bi bi-at pf-icon"></i>
+                    <input type="text" [(ngModel)]="profileForm.username" placeholder="Username">
+                  </div>
+                </div>
+                <div class="pf-row2">
+                  <div class="pf-group">
+                    <label>First Name</label>
+                    <div class="pf-fw">
+                      <i class="bi bi-person pf-icon"></i>
+                      <input type="text" [(ngModel)]="profileForm.fname" placeholder="First name">
+                    </div>
+                  </div>
+                  <div class="pf-group">
+                    <label>Last Name</label>
+                    <div class="pf-fw">
+                      <i class="bi bi-person pf-icon"></i>
+                      <input type="text" [(ngModel)]="profileForm.lname" placeholder="Last name">
+                    </div>
+                  </div>
+                </div>
+                <div class="pf-group">
+                  <label>Email <span class="pf-readonly">(read-only)</span></label>
+                  <div class="pf-fw disabled">
+                    <i class="bi bi-envelope pf-icon"></i>
+                    <input type="email" [value]="currentPatient?.email" disabled>
+                  </div>
+                </div>
+                <div class="pf-group">
+                  <label>Phone</label>
+                  <div class="pf-fw">
+                    <i class="bi bi-telephone pf-icon"></i>
+                    <input type="tel" [(ngModel)]="profileForm.phone" placeholder="+1 (555) 000-0000">
+                  </div>
+                </div>
+                <div class="pf-row2">
+                  <div class="pf-group">
+                    <label>Date of Birth</label>
+                    <div class="pf-fw">
+                      <input type="date" [(ngModel)]="profileForm.dob">
+                    </div>
+                  </div>
+                  <div class="pf-group">
+                    <label>Gender</label>
+                    <div class="pf-fw">
+                      <select [(ngModel)]="profileForm.gender">
+                        <option value="">Select...</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Prefer not to say</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="pf-group">
+                  <label>Blood Type</label>
+                  <div class="pf-fw">
+                    <select [(ngModel)]="profileForm.bloodType">
+                      <option>Unknown</option>
+                      <option>A+</option><option>A−</option>
+                      <option>B+</option><option>B−</option>
+                      <option>O+</option><option>O−</option>
+                      <option>AB+</option><option>AB−</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="pf-group">
+                  <label>Joined <span class="pf-readonly">(read-only)</span></label>
+                  <div class="pf-fw disabled">
+                    <i class="bi bi-calendar3 pf-icon"></i>
+                    <input type="text" [value]="currentPatient?.joinedDate" disabled>
+                  </div>
+                </div>
+                <div class="pf-actions">
+                  <button class="pf-cancel" (click)="cancelEditProfile()">Cancel</button>
+                  <button class="pf-save" (click)="saveProfile()">
+                    <i class="bi bi-check-lg" style="font-size:14px"></i> Save Changes
+                  </button>
+                </div>
+              </div>
+            }
           </div>
         </div>
       }

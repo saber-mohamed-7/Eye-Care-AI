@@ -19,6 +19,16 @@ export class DashboardPageComponent implements OnInit {
 
   // Profile editing
   editingProfile = false;
+  profileSaved = false;
+  profileForm = {
+    username: '',
+    fname: '',
+    lname: '',
+    phone: '',
+    dob: '',
+    gender: '',
+    bloodType: '',
+  };
 
   // Settings
   emailNotifs = true;
@@ -75,6 +85,8 @@ export class DashboardPageComponent implements OnInit {
   setActive(link: string): void {
     this.activeLink = link;
     this.showNotifDropdown = false;
+    this.editingProfile = false;
+    this.profileSaved = false;
   }
 
   toggleNotifications(): void { this.showNotifDropdown = !this.showNotifDropdown; }
@@ -130,6 +142,38 @@ export class DashboardPageComponent implements OnInit {
     const mid = scans[Math.floor(scans.length / 2)].date.split(',')[0];
     const last = scans[scans.length - 1].date.split(',')[0];
     return [first, mid, last];
+  }
+
+  // Profile editing
+  startEditProfile(): void {
+    if (this.currentPatient) {
+      this.profileForm = {
+        username: this.currentPatient.username || '',
+        fname: this.currentPatient.fname || '',
+        lname: this.currentPatient.lname || '',
+        phone: this.currentPatient.phone || '',
+        dob: this.currentPatient.dob || '',
+        gender: this.currentPatient.gender || '',
+        bloodType: this.currentPatient.bloodType || '',
+      };
+      this.editingProfile = true;
+      this.profileSaved = false;
+    }
+  }
+
+  cancelEditProfile(): void {
+    this.editingProfile = false;
+  }
+
+  saveProfile(): void {
+    if (!this.currentPatient) return;
+    const updated = this.data.updateProfile(this.currentPatient.id, this.profileForm);
+    if (updated) {
+      this.currentPatient = updated;
+      this.editingProfile = false;
+      this.profileSaved = true;
+      setTimeout(() => { this.profileSaved = false; }, 3000);
+    }
   }
 
   signOut(): void {

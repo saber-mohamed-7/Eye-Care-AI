@@ -1,6 +1,7 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
+import { DataService } from '../../services/data.service';
 
 @Component({
   selector: 'app-otp-page',
@@ -9,18 +10,19 @@ import { Router, RouterModule } from '@angular/router';
   templateUrl: './otp-page.component.html',
   styleUrls: ['./otp-page.component.css'],
 })
-export class OtpPageComponent implements OnDestroy {
+export class OtpPageComponent implements OnInit, OnDestroy {
   currentStep = 1;
 
   // Step 1
-  fpEmail = '';
+  fpIdentifier = '';
 
   // Step 2 — OTP
   otpDigits: string[] = ['', '', '', '', '', ''];
   otpIndices = [0, 1, 2, 3, 4, 5];
-  emailMasked = '—';
-  timerDisplay = '04:59';
+  identifierMasked = '—';
+  timerDisplay = '59:59';
   resendEnabled = false;
+  resendCooldown = false;
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
   // Step 3 — New password
@@ -32,13 +34,39 @@ export class OtpPageComponent implements OnDestroy {
   pwdScoreClass = '';
   pwdHint = 'Enter a password to check strength';
 
+  // Password requirements
+  hasMinLength = false;
+  hasUppercase = false;
+  hasLowercase = false;
+  hasNumber = false;
+  hasSymbol = false;
+
   // Errors
   errors: Record<string, boolean> = {};
+  notFoundErr = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private data: DataService
+  ) {}
+
+  ngOnInit(): void {
+    // Check if we came from forget-password page
+    this.route.queryParams.subscribe(params => {
+      if (params['identifier']) {
+        this.fpIdentifier = params['identifier'];
+        this.goStep2();
+      }
+    });
+  }
 
   get otpComplete(): boolean {
     return this.otpDigits.every(d => d !== '');
+  }
+
+  get allPwdRequirementsMet(): boolean {
+    return this.hasMinLength && this.hasUppercase && this.hasLowercase && this.hasNumber && this.hasSymbol;
   }
 
   setStep(step: number): void {
@@ -47,22 +75,37 @@ export class OtpPageComponent implements OnDestroy {
 
   clearErr(field: string): void {
     this.errors[field] = false;
+    this.notFoundErr = false;
   }
 
   // ── Step 1 → 2 ──
   goStep2(): void {
-    if (!this.fpEmail.includes('@')) {
-      this.errors['fpEmail'] = true;
+    if (!this.fpIdentifier.trim()) {
+      this.errors['fpIdentifier'] = true;
       return;
     }
-    this.emailMasked = this.fpEmail.replace(/(.{2}).+(@.+)/, '$1***$2');
+
+    // Verify user exists
+    const user = this.data.findUserByIdentifier(this.fpIdentifier);
+    if (!user) {
+      this.notFoundErr = true;
+      return;
+    }
+
+    // Mask the identifier for display
+    if (this.fpIdentifier.includes('@')) {
+      this.identifierMasked = this.fpIdentifier.replace(/(.{2}).+(@.+)/, '$1***$2');
+    } else {
+      this.identifierMasked = this.fpIdentifier.substring(0, 2) + '***';
+    }
+
     this.setStep(2);
     this.startTimer();
   }
 
-  // ── Timer ──
+  // ── Timer (1 hour = 3600 seconds) ──
   private startTimer(): void {
-    let seconds = 299;
+    let seconds = 3599; // 59:59
     this.resendEnabled = false;
     this.stopTimer();
 
@@ -120,17 +163,26 @@ export class OtpPageComponent implements OnDestroy {
     this.otpDigits = ['', '', '', '', '', ''];
     const first = document.getElementById('r0') as HTMLInputElement;
     first?.focus();
+    this.resendCooldown = true;
+    setTimeout(() => { this.resendCooldown = false; }, 30000); // 30s cooldown
     this.startTimer();
   }
 
   // ── Password strength ──
   checkPwd(): void {
     const v = this.newPwd;
+
+    this.hasMinLength = v.length >= 8;
+    this.hasUppercase = /[A-Z]/.test(v);
+    this.hasLowercase = /[a-z]/.test(v);
+    this.hasNumber = /[0-9]/.test(v);
+    this.hasSymbol = /[^A-Za-z0-9]/.test(v);
+
     let score = 0;
-    if (v.length >= 8) score++;
-    if (/[A-Z]/.test(v)) score++;
-    if (/[0-9]/.test(v)) score++;
-    if (/[^A-Za-z0-9]/.test(v)) score++;
+    if (this.hasMinLength) score++;
+    if (this.hasUppercase) score++;
+    if (this.hasNumber) score++;
+    if (this.hasSymbol) score++;
 
     this.pwdScore = score;
     this.pwdScoreClass = score <= 1 ? 'w' : score <= 2 ? 'f' : 'g';
@@ -144,7 +196,7 @@ export class OtpPageComponent implements OnDestroy {
   doReset(): void {
     let ok = true;
 
-    if (this.newPwd.length < 8) {
+    if (!this.allPwdRequirementsMet) {
       this.errors['np'] = true;
       ok = false;
     }
@@ -154,7 +206,12 @@ export class OtpPageComponent implements OnDestroy {
     }
 
     if (!ok) return;
-    this.setStep(4);
+
+    // Actually reset the password
+    const success = this.data.resetPassword(this.fpIdentifier, this.newPwd);
+    if (success) {
+      this.setStep(4);
+    }
   }
 
   goToLogin(): void {

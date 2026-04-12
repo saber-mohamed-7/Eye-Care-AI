@@ -74,6 +74,17 @@
       </div>
 
       <div class="fgrp">
+        <label>Username <span class="req">*</span></label>
+        <div class="fw">
+          <i class="bi bi-at fi"></i>
+          <input type="text" placeholder="Choose a username" [(ngModel)]="username" (input)="clearErr('username')"
+            [class.err]="errors['username']">
+        </div>
+        <div class="ferr" [class.show]="errors['username']">Username is required</div>
+        <div class="ferr" [class.show]="usernameTaken">This username is already taken. Choose another one.</div>
+      </div>
+
+      <div class="fgrp">
         <label>Email address <span class="req">*</span></label>
         <div class="fw">
           <i class="bi bi-envelope fi"></i>
@@ -101,7 +112,15 @@
           }
         </div>
         <div class="pw-hint">{{ pwdHint }}</div>
-        <div class="ferr" [class.show]="errors['pwd']">Password must be at least 8 characters</div>
+        <!-- Password requirements checklist -->
+        <div class="pwd-reqs">
+          <div class="pwd-req" [class.met]="hasMinLength"><i class="bi" [class.bi-check-circle-fill]="hasMinLength" [class.bi-circle]="!hasMinLength"></i> At least 8 characters</div>
+          <div class="pwd-req" [class.met]="hasUppercase"><i class="bi" [class.bi-check-circle-fill]="hasUppercase" [class.bi-circle]="!hasUppercase"></i> Uppercase letter (A-Z)</div>
+          <div class="pwd-req" [class.met]="hasLowercase"><i class="bi" [class.bi-check-circle-fill]="hasLowercase" [class.bi-circle]="!hasLowercase"></i> Lowercase letter (a-z)</div>
+          <div class="pwd-req" [class.met]="hasNumber"><i class="bi" [class.bi-check-circle-fill]="hasNumber" [class.bi-circle]="!hasNumber"></i> Number (0-9)</div>
+          <div class="pwd-req" [class.met]="hasSymbol"><i class="bi" [class.bi-check-circle-fill]="hasSymbol" [class.bi-circle]="!hasSymbol"></i> Special character (!&#64;#$...)</div>
+        </div>
+        <div class="ferr" [class.show]="errors['pwd']">Password must meet all requirements above</div>
       </div>
 
       <div class="fgrp">
@@ -292,6 +311,7 @@
             [class.doctor-tag]="currentRole === 'doctor'">{{ currentRole === 'patient' ? '🧑 Patient' : '🩺 Doctor'
             }}</span></div>
         <div class="sum-row"><span class="sum-lbl">Name</span><span class="sum-val">{{ fname }} {{ lname }}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Username</span><span class="sum-val">&#64;{{ username }}</span></div>
         <div class="sum-row"><span class="sum-lbl">Email</span><span class="sum-val">{{ regEmail }}</span></div>
         @if (currentRole === 'patient') {
         <div class="sum-row"><span class="sum-lbl">Date of birth</span><span class="sum-val">{{ dob || '—' }}</span>

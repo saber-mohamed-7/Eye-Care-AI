@@ -10,6 +10,8 @@ import { UploadPageComponent } from './pages/upload-page/upload-page.component';
 import { LoginPageComponent } from './pages/login-page/login-page.component';
 import { RegisterPageComponent } from './pages/register-page/register-page.component';
 import { OtpPageComponent } from './pages/otp-page/otp-page.component';
+import { ForgetPasswordPageComponent } from './pages/forget-password-page/forget-password-page.component';
+import { ResendPageComponent } from './pages/resend-page/resend-page.component';
 import { ResultsPageComponent } from './pages/results-page/results-page.component';
 import { ReportsPageComponent } from './pages/reports-page/reports-page.component';
 import { PendingPageComponent } from './pages/pending-page/pending-page.component';
@@ -25,6 +27,8 @@ export const routes: Routes = [
   { path: 'upload', component: UploadPageComponent },
   { path: 'login', component: LoginPageComponent },
   { path: 'register', component: RegisterPageComponent },
+  { path: 'forget-password', component: ForgetPasswordPageComponent },
+  { path: 'resend', component: ResendPageComponent },
   { path: 'otp', component: OtpPageComponent },
   { path: 'results', component: ResultsPageComponent },
   { path: 'reports', component: ReportsPageComponent },
