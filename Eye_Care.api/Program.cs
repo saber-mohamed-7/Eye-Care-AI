@@ -19,7 +19,7 @@ namespace Eye_Care.api
 {
     public class Program
     {
-        // 🌟 التعديل الأول: تحويل void إلى async Task لكي يدعم الأوامر غير المتزامنة (await)
+        // 🌟 تحويل void إلى async Task لكي يدعم الأوامر غير المتزامنة (await)
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
@@ -88,7 +88,7 @@ namespace Eye_Care.api
             builder.Services.AddScoped<IUserOTPRepository, UserOTPRepository>();
             builder.Services.AddScoped<ITokenServises, TokenServises>();
 
-            // 🌟 السطر الذي تمت إضافته لتعريف خدمة الداشبورد الخاصة بك
+            // السطر الذي تمت إضافته لتعريف خدمة الداشبورد الخاصة بك
             builder.Services.AddScoped<IAdminService, AdminService>();
 
             // ── Scan feature services ──
@@ -117,21 +117,46 @@ namespace Eye_Care.api
             app.MapControllers();
 
             // ==========================================
-            // 🌟 التعديل الثاني: Seeding Roles (تغذية الأدوار في الداتابيز أوتوماتيكياً)
+            // 🌟 التعديل الشامل: Seeding Roles & Default Admin
             // ==========================================
             using (var scope = app.Services.CreateScope())
             {
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-                // أسماء الأدوار التي نحتاجها في النظام
+                // 1. إنشاء الأدوار الأساسية
                 var roles = new[] { "Admin", "Doctor", "PATIENT" };
-
                 foreach (var role in roles)
                 {
-                    // لو الدور مش موجود، قم بإنشائه
                     if (!await roleManager.RoleExistsAsync(role))
                     {
                         await roleManager.CreateAsync(new IdentityRole(role));
+                    }
+                }
+
+                // 2. إنشاء المدير الافتراضي (Super Admin)
+                string adminEmail = "admin@eyecare.com";
+                string adminPassword = "SuperPassword123!";
+
+                // التأكد من عدم وجود المدير مسبقاً
+                var adminUser = await userManager.FindByEmailAsync(adminEmail);
+                if (adminUser == null)
+                {
+                    var newAdmin = new ApplicationUser
+                    {
+                        UserName = adminEmail,
+                        Email = adminEmail,
+                        FirstName = "Super",
+                        LastName = "Admin",
+                        Role = Eye_Care.api.Models.Enums.UserRole.Admin // تعيين الـ Enum الخاص بك
+                    };
+
+                    // إنشاء المستخدم وتشفير الباسورد
+                    var result = await userManager.CreateAsync(newAdmin, adminPassword);
+                    if (result.Succeeded)
+                    {
+                        // ربط المستخدم بدور "Admin" في جداول الصلاحيات
+                        await userManager.AddToRoleAsync(newAdmin, "Admin");
                     }
                 }
             }
