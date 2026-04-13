@@ -1,5 +1,5 @@
 using System.Text;
-using System.Threading.Tasks; // تمت إضافتها لدعم الـ async Task
+using System.Threading.Tasks;
 using Eye_Care.api.Data;
 using Eye_Care.api.Models;
 using Eye_Care.api.Repositories;
@@ -19,7 +19,6 @@ namespace Eye_Care.api
 {
     public class Program
     {
-        // 🌟 تحويل void إلى async Task لكي يدعم الأوامر غير المتزامنة (await)
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
@@ -148,7 +147,8 @@ namespace Eye_Care.api
                         Email = adminEmail,
                         FirstName = "Super",
                         LastName = "Admin",
-                        Role = Eye_Care.api.Models.Enums.UserRole.Admin // تعيين الـ Enum الخاص بك
+                        Role = Eye_Care.api.Models.Enums.UserRole.Admin, // لاحظ الفاصلة هنا
+                        EmailConfirmed = true // 🌟 السطر ده اللي هيحل المشكلة جذرياً ويخلي الحساب مؤكد فوراً
                     };
 
                     // إنشاء المستخدم وتشفير الباسورد
