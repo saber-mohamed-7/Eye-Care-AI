@@ -1,5 +1,4 @@
 ﻿using Eye_Care.api.Models;
-using Eye_Care.api.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,6 +27,12 @@ namespace Eye_Care.api.Data
         public DbSet<PatientHistory> PatientHistories { get; set; }
         public DbSet<FundusImage> FundusImages { get; set; }
         public DbSet<DiagnosisResult> DiagnosisResults { get; set; }
+
+        // ==========================================
+        // 🌟 جداول الإدارة (CMS Admin Dashboard)
+        // ==========================================
+        public DbSet<Article> Articles { get; set; }
+        public DbSet<SystemSetting> SystemSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -67,7 +72,7 @@ namespace Eye_Care.api.Data
                 .HasMany(u => u.PatientHistories)
                 .WithOne(p => p.Patient)
                 .HasForeignKey(p => p.PatientId)
-                .OnDelete(DeleteBehavior.Restrict); // حماية الحذف مطبقة هنا بشكل مخصص
+                .OnDelete(DeleteBehavior.Restrict);
 
             // 2. One PatientHistory -> Many FundusImages
             modelBuilder.Entity<PatientHistory>()
@@ -82,6 +87,13 @@ namespace Eye_Care.api.Data
                 .WithOne(dr => dr.FundusImage)
                 .HasForeignKey<DiagnosisResult>(dr => dr.FundusImageId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // 4. One User (Author) -> Many Articles (إضافة جديدة آمنة)
+            modelBuilder.Entity<Article>()
+                .HasOne(a => a.Author)
+                .WithMany()
+                .HasForeignKey(a => a.AuthorId)
+                .OnDelete(DeleteBehavior.SetNull); // إذا تم حذف الأدمن، يبقى المقال ولكن بدون كاتب
         }
     }
 }

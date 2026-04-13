@@ -9,26 +9,30 @@ namespace Eye_Care.api.Models
         [Required]
         [MaxLength(20)]
         public string FirstName { get; set; } = string.Empty;
+
         [Required]
         [MaxLength(20)]
         public string LastName { get; set; } = string.Empty;
+
         [MaxLength(150)]
         public string? Address { get; set; }
 
-        public string ? refreshToken { get; set; }
+        public string? refreshToken { get; set; }
         public DateTime refreshTokenExpiryTime { get; set; }
 
         public ICollection<Scan> Scans { get; set; } = new List<Scan>();
 
-        // أضف هذه الأسطر داخل كلاس ApplicationUser
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // تأكد من عمل  في أعلى الملف إذا كان الـ Enum في مجلد منفصل
         public UserRole Role { get; set; }
 
         public virtual ICollection<PatientHistory> PatientHistories { get; set; } = new List<PatientHistory>();
 
         public ICollection<UserOTP> userOTPs { get; set; } = new List<UserOTP>();
 
+        // ==========================================
+        // 🌟 التعديل الجديد: إدارة حظر المستخدمين (للأدمن)
+        // ==========================================
+        public bool IsBlocked { get; set; } = false;
     }
 }
