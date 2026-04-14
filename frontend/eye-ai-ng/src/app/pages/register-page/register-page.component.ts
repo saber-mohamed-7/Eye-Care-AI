@@ -85,6 +85,12 @@ export class RegisterPageComponent {
   newsletter = false;
   regLoading = false;
 
+  // Step 4 — Email verification
+  emailResendCooldown = false;
+  emailResendTimer = 0;
+  emailResendCount = 0;
+  private cooldownInterval: ReturnType<typeof setInterval> | null = null;
+
   // Errors
   errors: Record<string, boolean> = {};
   emailTaken = false;
@@ -93,7 +99,7 @@ export class RegisterPageComponent {
   constructor(private router: Router, private data: DataService) {}
 
   get progWidth(): string {
-    return (this.currentStep === 1 ? '33' : this.currentStep === 2 ? '66' : '100') + '%';
+    return (this.currentStep === 1 ? '25' : this.currentStep === 2 ? '50' : this.currentStep === 3 ? '75' : '100') + '%';
   }
 
   get selectedConditions(): string {
@@ -101,8 +107,8 @@ export class RegisterPageComponent {
     return selected || 'None';
   }
 
-  setStep(step: number): void { this.currentStep = step; }
-  setRole(role: Role): void { this.currentRole = role; }
+  setStep(step: number): void { this.currentStep = step; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  setRole(role: Role): void { this.currentRole = role; this.currentStep = 1; }
   clearErr(field: string): void { this.errors[field] = false; this.emailTaken = false; this.usernameTaken = false; }
 
   checkPwd(): void {
@@ -191,28 +197,63 @@ export class RegisterPageComponent {
     this.regLoading = true;
 
     setTimeout(() => {
-      this.data.register({
-        fname: this.fname,
-        lname: this.lname,
-        username: this.username,
-        email: this.regEmail,
-        password: this.pwd,
-        role: this.currentRole,
-        phone: this.phone,
-        dob: this.dob,
-        gender: this.gender,
-        bloodType: this.bloodType,
-        specialty: this.specialty,
-        licenseNo: this.licenseNo,
-        hospital: this.hospital,
-        experience: this.experience,
-      });
+      try {
+        console.log('=== doRegister: calling register, role=' + this.currentRole);
+        this.data.register({
+          fname: this.fname,
+          lname: this.lname,
+          username: this.username,
+          email: this.regEmail,
+          password: this.pwd,
+          role: this.currentRole,
+          phone: this.phone,
+          dob: this.dob,
+          gender: this.gender,
+          bloodType: this.bloodType,
+          specialty: this.specialty,
+          licenseNo: this.licenseNo,
+          hospital: this.hospital,
+          experience: this.experience,
+        });
 
-      if (this.currentRole === 'doctor') {
-        this.router.navigate(['/pending']);
-      } else {
-        this.router.navigate(['/dashboard']);
+        this.regLoading = false;
+        console.log('=== doRegister: register done, role=' + this.currentRole);
+
+        if (this.currentRole === 'doctor') {
+          console.log('=== doRegister: navigating to /pending');
+          this.router.navigate(['/pending']);
+        } else {
+          console.log('=== doRegister: navigating to /verify-email');
+          localStorage.setItem('eyecare_pending_email', this.regEmail);
+          this.router.navigate(['/verify-email']);
+        }
+      } catch (e) {
+        console.error('=== doRegister ERROR:', e);
+        this.regLoading = false;
       }
     }, 1200);
+  }
+
+  resendConfirmationEmail(): void {
+    if (this.emailResendCooldown) return;
+    this.emailResendCount++;
+    this.emailResendCooldown = true;
+    this.emailResendTimer = 60;
+
+    if (this.cooldownInterval) clearInterval(this.cooldownInterval);
+    this.cooldownInterval = setInterval(() => {
+      this.emailResendTimer--;
+      if (this.emailResendTimer <= 0) {
+        this.emailResendCooldown = false;
+        if (this.cooldownInterval) {
+          clearInterval(this.cooldownInterval);
+          this.cooldownInterval = null;
+        }
+      }
+    }, 1000);
+  }
+
+  goToDashboard(): void {
+    this.router.navigate(['/dashboard']);
   }
 }

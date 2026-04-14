@@ -17,8 +17,8 @@ export class OtpPageComponent implements OnInit, OnDestroy {
   fpIdentifier = '';
 
   // Step 2 — OTP
-  otpDigits: string[] = ['', '', '', '', '', ''];
-  otpIndices = [0, 1, 2, 3, 4, 5];
+  otpDigits: string[] = ['', '', '', ''];
+  otpIndices = [0, 1, 2, 3];
   identifierMasked = '—';
   timerDisplay = '59:59';
   resendEnabled = false;
@@ -136,7 +136,7 @@ export class OtpPageComponent implements OnInit, OnDestroy {
     input.value = input.value.replace(/\D/, '');
     this.otpDigits[index] = input.value;
 
-    if (input.value && index < 5) {
+    if (input.value && index < 3) {
       const next = document.getElementById('r' + (index + 1)) as HTMLInputElement;
       next?.focus();
     }
@@ -160,7 +160,7 @@ export class OtpPageComponent implements OnInit, OnDestroy {
   }
 
   resendReset(): void {
-    this.otpDigits = ['', '', '', '', '', ''];
+    this.otpDigits = ['', '', '', ''];
     const first = document.getElementById('r0') as HTMLInputElement;
     first?.focus();
     this.resendCooldown = true;

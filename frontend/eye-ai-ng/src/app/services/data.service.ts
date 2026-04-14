@@ -19,6 +19,8 @@ export interface User {
   status: 'active' | 'pending' | 'inactive';
   joinedDate: string;
   phone?: string;
+  profileImage?: string;
+  emailVerified?: boolean;
   // Patient fields
   dob?: string;
   gender?: string;
@@ -99,7 +101,7 @@ export class DataService {
 
   private api = inject(ApiService);
 
-  private static readonly SEED_VERSION = '3';
+  private static readonly SEED_VERSION = '4';
 
   constructor() {
     if (!this.useApi) {
@@ -150,16 +152,16 @@ export class DataService {
     const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
     this.users = [
-      { id: 'admin-1', username: 'admin', fname: 'Mahmoud', lname: 'Kamal', email: 'admin@eyecare.ai', password: 'admin123', role: 'admin', status: 'active', joinedDate: 'Jan 1, 2025' },
-      { id: 'doc-1', username: 'dr.eman', fname: 'Eman', lname: 'Hosny', email: 'eman@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Feb 10, 2025', specialty: 'Ophthalmologist', licenseNo: 'MD-78451', hospital: 'Cairo Eye Hospital', experience: '12' },
-      { id: 'doc-2', username: 'dr.omar', fname: 'Omar', lname: 'Tarek', email: 'omar.t@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Mar 5, 2025', specialty: 'Retina Specialist', licenseNo: 'MD-55210', hospital: 'Nile Medical Center', experience: '8' },
-      { id: 'doc-3', username: 'dr.hana', fname: 'Hana', lname: 'Samir', email: 'hana.s@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Apr 20, 2025', specialty: 'Glaucoma Specialist', licenseNo: 'MD-33098', hospital: 'Alexandria Eye Clinic', experience: '10' },
-      { id: 'pat-1', username: 'ahmed_h', fname: 'Ahmed', lname: 'Hassan', email: 'ahmed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'May 12, 2025', dob: '1985-03-22', gender: 'Male', bloodType: 'A+' },
-      { id: 'pat-2', username: 'sara_a', fname: 'Sara', lname: 'Ahmed', email: 'sara@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jun 3, 2025', dob: '1990-08-15', gender: 'Female', bloodType: 'O+' },
-      { id: 'pat-3', username: 'laila_m', fname: 'Laila', lname: 'Mansour', email: 'laila@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jul 18, 2025', dob: '1978-11-05', gender: 'Female', bloodType: 'B+' },
-      { id: 'pat-4', username: 'mohamed_k', fname: 'Mohamed', lname: 'Khaled', email: 'mohamed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Aug 1, 2025', dob: '1992-01-30', gender: 'Male', bloodType: 'AB+' },
-      { id: 'pat-5', username: 'nour_d', fname: 'Nour', lname: 'El-Din', email: 'nour@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Sep 14, 2025', dob: '1988-06-10', gender: 'Female', bloodType: 'A-' },
-      { id: 'pat-6', username: 'fatima_y', fname: 'Fatima', lname: 'Youssef', email: 'fatima@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Oct 22, 2025', dob: '1995-04-18', gender: 'Female', bloodType: 'O-' },
+      { id: 'admin-1', username: 'admin', fname: 'Mahmoud', lname: 'Kamal', email: 'admin@eyecare.ai', password: 'admin123', role: 'admin', status: 'active', joinedDate: 'Jan 1, 2025', emailVerified: true },
+      { id: 'doc-1', username: 'dr.eman', fname: 'Eman', lname: 'Hosny', email: 'eman@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Feb 10, 2025', specialty: 'Ophthalmologist', licenseNo: 'MD-78451', hospital: 'Cairo Eye Hospital', experience: '12', emailVerified: true },
+      { id: 'doc-2', username: 'dr.omar', fname: 'Omar', lname: 'Tarek', email: 'omar.t@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Mar 5, 2025', specialty: 'Retina Specialist', licenseNo: 'MD-55210', hospital: 'Nile Medical Center', experience: '8', emailVerified: true },
+      { id: 'doc-3', username: 'dr.hana', fname: 'Hana', lname: 'Samir', email: 'hana.s@eyecare.ai', password: 'doctor123', role: 'doctor', status: 'active', joinedDate: 'Apr 20, 2025', specialty: 'Glaucoma Specialist', licenseNo: 'MD-33098', hospital: 'Alexandria Eye Clinic', experience: '10', emailVerified: true },
+      { id: 'pat-1', username: 'ahmed_h', fname: 'Ahmed', lname: 'Hassan', email: 'ahmed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'May 12, 2025', dob: '1985-03-22', gender: 'Male', bloodType: 'A+', emailVerified: true },
+      { id: 'pat-2', username: 'sara_a', fname: 'Sara', lname: 'Ahmed', email: 'sara@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jun 3, 2025', dob: '1990-08-15', gender: 'Female', bloodType: 'O+', emailVerified: true },
+      { id: 'pat-3', username: 'laila_m', fname: 'Laila', lname: 'Mansour', email: 'laila@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Jul 18, 2025', dob: '1978-11-05', gender: 'Female', bloodType: 'B+', emailVerified: true },
+      { id: 'pat-4', username: 'mohamed_k', fname: 'Mohamed', lname: 'Khaled', email: 'mohamed@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Aug 1, 2025', dob: '1992-01-30', gender: 'Male', bloodType: 'AB+', emailVerified: true },
+      { id: 'pat-5', username: 'nour_d', fname: 'Nour', lname: 'El-Din', email: 'nour@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Sep 14, 2025', dob: '1988-06-10', gender: 'Female', bloodType: 'A-', emailVerified: true },
+      { id: 'pat-6', username: 'fatima_y', fname: 'Fatima', lname: 'Youssef', email: 'fatima@email.com', password: 'patient123', role: 'patient', status: 'active', joinedDate: 'Oct 22, 2025', dob: '1995-04-18', gender: 'Female', bloodType: 'O-', emailVerified: true },
     ];
 
     this.scans = [
@@ -225,6 +227,9 @@ export class DataService {
     if (user.status === 'inactive') {
       return { success: false, error: 'Your account has been deactivated. Contact admin.' };
     }
+    if (user.role === 'patient' && user.emailVerified === false) {
+      return { success: false, error: 'EMAIL_NOT_VERIFIED' };
+    }
 
     this.currentUser = user;
     localStorage.setItem('eyecare_current_user', JSON.stringify(user));
@@ -261,6 +266,7 @@ export class DataService {
       password: userData.password || '',
       role: userData.role || 'patient',
       status: userData.role === 'doctor' ? 'pending' : 'active',
+      emailVerified: userData.role === 'doctor' ? true : false,
       joinedDate: today,
       phone: userData.phone,
       dob: userData.dob,
@@ -273,8 +279,13 @@ export class DataService {
     };
 
     this.users.push(newUser);
-    this.currentUser = newUser;
-    localStorage.setItem('eyecare_current_user', JSON.stringify(newUser));
+
+    // Only set currentUser for doctors (they go to /pending)
+    // Patients must verify email first — don't auto-login
+    if (newUser.role === 'doctor') {
+      this.currentUser = newUser;
+      localStorage.setItem('eyecare_current_user', JSON.stringify(newUser));
+    }
 
     if (newUser.role === 'doctor') {
       this.notifications.push({
@@ -310,6 +321,7 @@ export class DataService {
     if (data.dob !== undefined) user.dob = data.dob;
     if (data.gender !== undefined) user.gender = data.gender;
     if (data.bloodType !== undefined) user.bloodType = data.bloodType;
+    if (data.profileImage !== undefined) user.profileImage = data.profileImage;
 
     this.currentUser = user;
     localStorage.setItem('eyecare_current_user', JSON.stringify(user));

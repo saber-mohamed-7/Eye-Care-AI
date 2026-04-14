@@ -29,7 +29,7 @@ export class AdminDashboardComponent implements OnInit {
   apiRateLimit = '1000';
   sessionTimeout = '30';
 
-  constructor(private router: Router, public data: DataService) {}
+  constructor(private router: Router, public data: DataService) { }
 
   ngOnInit(): void {
     const user = this.data.loadCurrentUser();

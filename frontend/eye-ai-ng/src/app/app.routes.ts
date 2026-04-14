@@ -15,6 +15,8 @@ import { ResendPageComponent } from './pages/resend-page/resend-page.component';
 import { ResultsPageComponent } from './pages/results-page/results-page.component';
 import { ReportsPageComponent } from './pages/reports-page/reports-page.component';
 import { PendingPageComponent } from './pages/pending-page/pending-page.component';
+import { VerifyEmailPageComponent } from './pages/verify-email-page/verify-email-page';
+import { ResendVerifyPageComponent } from './pages/resend-verify-page/resend-verify-page';
 
 export const routes: Routes = [
   { path: '', component: IndexPageComponent },
@@ -33,6 +35,8 @@ export const routes: Routes = [
   { path: 'results', component: ResultsPageComponent },
   { path: 'reports', component: ReportsPageComponent },
   { path: 'pending', component: PendingPageComponent },
+  { path: 'verify-email', component: VerifyEmailPageComponent },
+  { path: 'resend-verify', component: ResendVerifyPageComponent },
   { path: '**', redirectTo: '' },
 ];
 

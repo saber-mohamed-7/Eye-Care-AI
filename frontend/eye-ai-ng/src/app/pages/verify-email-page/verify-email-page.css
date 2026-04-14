@@ -1,0 +1,33 @@
+:host { display:flex; align-items:center; justify-content:center; min-height:calc(100vh - 120px); padding:32px 20px; }
+
+.card {
+  background:var(--card); border:1px solid var(--border); border-radius:20px;
+  padding:34px 32px; width:100%; max-width:460px;
+  box-shadow:0 8px 32px rgba(24,95,165,.10);
+}
+
+.logo { display:flex; align-items:center; gap:9px; justify-content:center; margin-bottom:22px; }
+.logo-ico { width:36px; height:36px; background:var(--p); border-radius:10px; display:flex; align-items:center; justify-content:center; }
+.logo-name { font-size:16px; font-weight:700; color:var(--text); }
+
+.verify-center { text-align:center; padding:10px 0 6px; }
+.verify-icon { width:80px; height:80px; background:var(--pl); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; }
+.verify-title { font-size:22px; font-weight:700; margin-bottom:10px; color:var(--text); }
+.verify-desc { font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:4px; }
+.verify-desc strong { color:var(--text); }
+.verify-sub { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:10px; }
+
+.resend-link { text-align:center; font-size:13px; color:var(--muted); margin-bottom:14px; }
+.resend-link a { color:var(--p); font-weight:700; text-decoration:none; }
+.resend-link a:hover { text-decoration:underline; }
+
+.verify-divider { height:1px; background:var(--border); margin:14px 0; }
+
+.btn-login {
+  display:block; width:100%; padding:12px; background:var(--p); border:none; border-radius:var(--rsm);
+  font-family:inherit; font-size:14px; font-weight:700; color:#fff; cursor:pointer;
+  text-align:center; text-decoration:none; transition:.15s;
+}
+.btn-login:hover { background:var(--pd); }
+
+.verify-note { text-align:center; font-size:11px; color:var(--muted); margin-top:10px; display:flex; align-items:center; justify-content:center; gap:5px; }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
@@ -28,6 +28,7 @@ export class DashboardPageComponent implements OnInit {
     dob: '',
     gender: '',
     bloodType: '',
+    profileImage: '',
   };
 
   // Settings
@@ -36,7 +37,7 @@ export class DashboardPageComponent implements OnInit {
   appointmentReminders = true;
   resultAlerts = true;
 
-  constructor(private router: Router, public data: DataService) {}
+  constructor(private router: Router, public data: DataService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     const user = this.data.loadCurrentUser();
@@ -155,6 +156,7 @@ export class DashboardPageComponent implements OnInit {
         dob: this.currentPatient.dob || '',
         gender: this.currentPatient.gender || '',
         bloodType: this.currentPatient.bloodType || '',
+        profileImage: this.currentPatient.profileImage || '',
       };
       this.editingProfile = true;
       this.profileSaved = false;
@@ -163,6 +165,28 @@ export class DashboardPageComponent implements OnInit {
 
   cancelEditProfile(): void {
     this.editingProfile = false;
+  }
+
+  triggerFileInput(): void {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/png,image/jpeg,image/jpg,image/webp';
+    input.onchange = (e: Event) => {
+      const target = e.target as HTMLInputElement;
+      if (!target.files || !target.files[0]) return;
+      const file = target.files[0];
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Image must be less than 2 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.profileForm.profileImage = reader.result as string;
+        this.cdr.detectChanges();
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
   }
 
   saveProfile(): void {

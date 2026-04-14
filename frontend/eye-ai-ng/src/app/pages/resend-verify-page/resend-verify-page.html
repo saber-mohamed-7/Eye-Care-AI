@@ -1,0 +1,41 @@
+<section class="resend-page">
+  <div class="card">
+    <a routerLink="/login" class="back-btn">
+      <span>←</span> Back to Login
+    </a>
+
+    <div class="logo">
+      <div class="logo-ico">
+        <i class="bi bi-eye" style="font-size:18px;color:white"></i>
+      </div>
+      <span class="logo-name">EyeCare AI</span>
+    </div>
+
+    <div class="icon-wrap">
+      <i class="bi bi-envelope-paper" style="font-size:28px;color:var(--p)"></i>
+    </div>
+
+    <h2>Resend verification</h2>
+    <p class="sub">Enter your email or username to resend the verification link.</p>
+
+    <div class="fgrp">
+      <label>Email or Username</label>
+      <div class="fw" [class.err]="identifierErr || notFoundErr">
+        <i class="bi bi-person fi"></i>
+        <input type="text" placeholder="e.g. john@email.com or username"
+          [(ngModel)]="identifier" (input)="clearErr()">
+      </div>
+      <div class="ferr" [class.show]="identifierErr">Please enter your email or username</div>
+      <div class="ferr" [class.show]="notFoundErr">No account found with this email or username</div>
+    </div>
+
+    <button class="btn-send" (click)="submit()" [disabled]="sending">
+      <i class="bi bi-send" style="font-size:13px"></i>
+      {{ sending ? 'Sending...' : 'Send verification link' }}
+    </button>
+
+    <p class="foot">
+      Already verified? <a routerLink="/login">Log in</a>
+    </p>
+  </div>
+</section>

@@ -1,0 +1,40 @@
+<section class="verify-page">
+  <div class="card">
+    <div class="logo">
+      <div class="logo-ico">
+        <i class="bi bi-eye" style="font-size:18px;color:white"></i>
+      </div>
+      <span class="logo-name">EyeCare AI</span>
+    </div>
+
+    <div class="verify-center">
+      <div class="verify-icon">
+        <i class="bi bi-envelope-check" style="font-size:42px;color:var(--p)"></i>
+      </div>
+      <h2 class="verify-title">Verify your email</h2>
+      <p class="verify-desc">
+        We've sent a confirmation link to<br>
+        <strong>{{ email }}</strong>
+      </p>
+      <p class="verify-sub">
+        Please check your inbox and click the link to activate your account.
+        If you don't see it, check your spam folder.
+      </p>
+    </div>
+
+    <p class="resend-link">
+      Didn't receive the email?
+      <a routerLink="/resend-verify">Resend verification</a>
+    </p>
+
+    <div class="verify-divider"></div>
+
+    <a routerLink="/login" class="btn-login">
+      Go to Login →
+    </a>
+    <p class="verify-note">
+      <i class="bi bi-info-circle" style="font-size:12px"></i>
+      You must verify your email before you can log in.
+    </p>
+  </div>
+</section>

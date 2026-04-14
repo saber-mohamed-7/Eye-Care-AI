@@ -70,6 +70,11 @@ export class LoginPageComponent {
           return;
         }
 
+        if (result.error === 'EMAIL_NOT_VERIFIED') {
+          this.loginError = 'Please verify your email first. Check your inbox for the confirmation link.';
+          return;
+        }
+
         this.loginError = result.error || 'Login failed';
         return;
       }

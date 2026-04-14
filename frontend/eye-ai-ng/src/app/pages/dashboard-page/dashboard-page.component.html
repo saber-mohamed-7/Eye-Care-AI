@@ -12,7 +12,11 @@
 
       <div class="sb-user">
         <div class="sb-av">
-          {{currentPatient?.fname?.[0]}}{{currentPatient?.lname?.[0]}}
+          @if (currentPatient?.profileImage) {
+            <img [src]="currentPatient!.profileImage" class="sb-av-img" alt="avatar">
+          } @else {
+            {{currentPatient?.fname?.[0]}}{{currentPatient?.lname?.[0]}}
+          }
         </div>
         <div>
           <div class="sb-name">{{currentPatient?.fname}} {{currentPatient?.lname}}</div>
@@ -243,8 +247,12 @@
           }
 
           <div class="profile-card">
-            <div class="dc-av" style="width:64px;height:64px;font-size:22px;margin:0 auto 12px" [style.background]="'var(--p)'">
-              {{currentPatient?.fname?.[0]}}{{currentPatient?.lname?.[0]}}
+            <div class="dc-av" style="width:80px;height:80px;font-size:26px;margin:0 auto 12px;overflow:hidden" [style.background]="currentPatient?.profileImage ? 'transparent' : 'var(--p)'">
+              @if (currentPatient?.profileImage) {
+                <img [src]="currentPatient!.profileImage" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar">
+              } @else {
+                {{currentPatient?.fname?.[0]}}{{currentPatient?.lname?.[0]}}
+              }
             </div>
             <h3 style="text-align:center;margin-bottom:4px">{{currentPatient?.fname}} {{currentPatient?.lname}}</h3>
             <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:4px">&#64;{{currentPatient?.username}}</p>
@@ -266,11 +274,33 @@
             } @else {
               <!-- Edit Mode -->
               <div class="profile-form">
+                <!-- Profile Image Upload -->
+                <div class="pf-image-upload">
+                  <div class="pf-image-preview">
+                    @if (profileForm.profileImage) {
+                      <img [src]="profileForm.profileImage" alt="preview">
+                    } @else {
+                      <i class="bi bi-person-fill" style="font-size:32px;color:var(--muted)"></i>
+                    }
+                  </div>
+                  <div class="pf-image-actions">
+                    <button type="button" class="pf-upload-btn" (click)="triggerFileInput()">
+                      <i class="bi bi-camera" style="font-size:13px"></i>
+                      Change photo
+                    </button>
+                    @if (profileForm.profileImage) {
+                      <button class="pf-remove-btn" type="button" (click)="profileForm.profileImage = ''">
+                        <i class="bi bi-trash" style="font-size:12px"></i> Remove
+                      </button>
+                    }
+                    <span class="pf-image-hint">Max 2 MB · JPG, PNG</span>
+                  </div>
+                </div>
                 <div class="pf-group">
-                  <label>Username</label>
-                  <div class="pf-fw">
+                  <label>Username <span class="pf-readonly">(read-only)</span></label>
+                  <div class="pf-fw disabled">
                     <i class="bi bi-at pf-icon"></i>
-                    <input type="text" [(ngModel)]="profileForm.username" placeholder="Username">
+                    <input type="text" [value]="currentPatient?.username" disabled>
                   </div>
                 </div>
                 <div class="pf-row2">
