@@ -1,0 +1,585 @@
+<div class="app" (click)="showNotifDropdown = false">
+
+    <aside class="sidebar">
+      <div class="sb-head">
+        <div class="sb-brand">
+          <div class="sb-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </div>
+          EyeCare AI
+        </div>
+        <span class="sb-admin-tag">Admin Panel</span>
+      </div>
+
+      <div class="sb-user">
+        <div class="sb-av admin-av">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20v-1a8 8 0 0116 0v1"/></svg>
+        </div>
+        <div>
+          <div class="sb-name">{{adminName}}</div>
+          <div class="sb-role">{{data.loadCurrentUser()?.email}}</div>
+          <span class="sb-badge admin-badge">Admin</span>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <div class="sb-group">Overview</div>
+        <button class="nav-link" [class.active]="activeLink === 'dashboard'" (click)="setActive('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'analytics'" (click)="setActive('analytics')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Analytics
+        </button>
+
+        <div class="sb-group">Management</div>
+        <button class="nav-link" [class.active]="activeLink === 'users'" (click)="setActive('users')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Users
+          <span class="nav-badge">{{allUsers.length}}</span>
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'doctors'" (click)="setActive('doctors')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20v-1a8 8 0 0116 0v1"/></svg>
+          Doctors
+          <span class="nav-badge" [class.new]="pendingDoctorsCount > 0">{{activeDoctors.length + pendingDoctors.length}}</span>
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'reports'" (click)="setActive('reports')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Reports
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'scans'" (click)="setActive('scans')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          All Scans
+          <span class="nav-badge">{{allScans.length}}</span>
+        </button>
+
+        <div class="sb-group">System</div>
+        <button class="nav-link" [class.active]="activeLink === 'settings'" (click)="setActive('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Settings
+        </button>
+        <button class="nav-link" [class.active]="activeLink === 'logs'" (click)="setActive('logs')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Audit Logs
+        </button>
+      </nav>
+
+      <div class="sb-foot">
+        <button class="logout-btn" (click)="signOut()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="tb-title">
+            @if (activeLink === 'dashboard') { Admin Dashboard }
+            @else if (activeLink === 'analytics') { Analytics }
+            @else if (activeLink === 'users') { User Management }
+            @else if (activeLink === 'doctors') { Doctor Management }
+            @else if (activeLink === 'reports') { Reports }
+            @else if (activeLink === 'scans') { All Scans }
+            @else if (activeLink === 'settings') { System Settings }
+            @else if (activeLink === 'logs') { Audit Logs }
+          </div>
+          <div class="tb-sub">
+            @if (activeLink === 'dashboard') { System overview and management panel }
+            @else if (activeLink === 'analytics') { Platform metrics and performance data }
+            @else if (activeLink === 'users') { Manage registered users and accounts }
+            @else if (activeLink === 'doctors') { Manage doctor profiles and specialties }
+            @else if (activeLink === 'reports') { Generated reports and documents }
+            @else if (activeLink === 'scans') { All eye scan records across the platform }
+            @else if (activeLink === 'settings') { Configure system preferences and security }
+            @else if (activeLink === 'logs') { Track all system and admin activities }
+          </div>
+        </div>
+        <div class="tb-acts">
+          <div class="icon-btn notif-btn" (click)="toggleNotifications(); $event.stopPropagation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+            @if (unreadCount > 0) { <div class="notif-dot">{{unreadCount}}</div> }
+
+            @if (showNotifDropdown) {
+              <div class="notif-dropdown" (click)="$event.stopPropagation()">
+                <div class="nd-hdr">
+                  <span class="nd-title">Notifications</span>
+                  <button class="nd-mark" (click)="markAllRead()">Mark all read</button>
+                </div>
+                @for (n of notifications; track n.text; let i = $index) {
+                  <div class="nd-item" [class.nd-unread]="!n.read" (click)="markNotifRead(i)">
+                    <div class="nd-dot" [style.background]="n.read ? 'var(--border)' : 'var(--p)'"></div>
+                    <div>
+                      <div class="nd-text">{{n.text}}</div>
+                      <div class="nd-time">{{n.time}}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <div class="tb-date">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{today}}
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ DASHBOARD SECTION ══════ -->
+      @if (activeLink === 'dashboard') {
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="sc-top">
+              <span class="sc-label">Total Users</span>
+              <div class="sc-icon" style="background:var(--pl)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--p)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+            </div>
+            <div class="sc-value">{{totalUsers}}</div>
+            <div class="sc-delta up"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>Total registered</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top">
+              <span class="sc-label">Active Doctors</span>
+              <div class="sc-icon" style="background:var(--success-bg)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20v-1a8 8 0 0116 0v1"/></svg>
+              </div>
+            </div>
+            <div class="sc-value" style="color:var(--success)">{{totalDoctors}}</div>
+            <div class="sc-delta up">@if (pendingDoctorsCount > 0) {<span style="color:var(--warn)">{{pendingDoctorsCount}} pending</span>} @else {All verified}</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top">
+              <span class="sc-label">Scans Today</span>
+              <div class="sc-icon" style="background:var(--purple-bg)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+            </div>
+            <div class="sc-value" style="color:var(--purple)">{{totalScans}}</div>
+            <div class="sc-delta up">{{data.pendingScansCount}} pending review</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top">
+              <span class="sc-label">System Health</span>
+              <div class="sc-icon" style="background:var(--success-bg)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+            </div>
+            <div class="sc-value" style="color:var(--success)">99.9<span style="font-size:16px;color:var(--muted)">%</span></div>
+            <div class="sc-delta up">All systems operational</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Platform Activity</span><span style="font-size:12px;color:var(--muted)">Last 7 days</span></div>
+            <div class="chart-wrap">
+              <svg class="chart-svg" viewBox="0 0 400 130" preserveAspectRatio="none">
+                <defs><linearGradient id="adminGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#185fa5" stop-opacity=".15"/><stop offset="100%" stop-color="#185fa5" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="32" x2="400" y2="32" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="0" y1="65" x2="400" y2="65" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="0" y1="98" x2="400" y2="98" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <polygon fill="url(#adminGrad)" [attr.points]="chartArea"/>
+                <polyline fill="none" stroke="#185fa5" stroke-width="2.5" [attr.points]="chartLine"/>
+                <circle [attr.cx]="chartLastX" [attr.cy]="chartLastY" r="5" fill="#185fa5" stroke="white" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="chart-labels">@for (l of chartLabels; track l) { <span>{{l}}</span> }</div>
+          </div>
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Quick Actions</span></div>
+            <div class="quick-actions">
+              <button class="qa-btn" (click)="setActive('users')">
+                <div class="qa-ico" style="background:var(--pl);color:var(--p)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+                Manage Users
+              </button>
+              <button class="qa-btn" (click)="setActive('doctors')">
+                <div class="qa-ico" style="background:var(--success-bg);color:var(--success)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20v-1a8 8 0 0116 0v1"/></svg></div>
+                Manage Doctors
+              </button>
+              <button class="qa-btn" (click)="setActive('reports')">
+                <div class="qa-ico" style="background:var(--purple-bg);color:var(--purple)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                View Reports
+              </button>
+              <button class="qa-btn" (click)="setActive('settings')">
+                <div class="qa-ico" style="background:var(--warn-bg);color:var(--warn)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83"/></svg></div>
+                System Settings
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Recent Users</span><button class="panel-link" (click)="setActive('users')">View all →</button></div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Status</th></tr></thead>
+                <tbody>
+                  @for (u of allUsers; track u.id; let i = $index) {
+                    @if (i < 4) {
+                      <tr>
+                        <td><div class="user-cell"><div class="user-cell-av" [style.background]="getUserColor(u)">{{getInitials(u)}}</div><div><div class="user-cell-name">{{u.fname}} {{u.lname}}</div><div class="user-cell-email">{{u.email}}</div></div></div></td>
+                        <td><span class="badge" [class.b-info]="u.role==='patient'" [class.b-ok]="u.role==='doctor'">{{u.role | titlecase}}</span></td>
+                        <td class="td-muted">{{u.joinedDate}}</td>
+                        <td><span class="status-dot" [class.active]="u.status==='active'" [class.pending]="u.status==='pending'" [class.inactive]="u.status==='inactive'"></span> {{u.status | titlecase}}</td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Recent Activity</span></div>
+            <div class="activity-list">
+              @for (l of allLogs; track l.action + l.time; let i = $index) {
+                @if (i < 5) {
+                  <div class="act-item">
+                    <div class="act-ico" [style.background]="l.type === 'user' ? 'var(--pl)' : l.type === 'security' ? 'var(--warn-bg)' : 'var(--success-bg)'" [style.color]="l.type === 'user' ? 'var(--p)' : l.type === 'security' ? 'var(--warn)' : 'var(--success)'">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                    </div>
+                    <div>
+                      <div class="act-text">{{l.action}}</div>
+                      <div class="act-time">{{l.time}}</div>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ══════ ANALYTICS SECTION ══════ -->
+      @if (activeLink === 'analytics') {
+        <div class="stats-row">
+          <div class="stat-card"><div class="sc-top"><span class="sc-label">Total Scans</span><div class="sc-icon" style="background:var(--pl)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--p)" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></div><div class="sc-value">{{totalScans}}</div><div class="sc-delta up">{{reviewedScansCount}} reviewed · {{pendingScansCount}} pending</div></div>
+          <div class="stat-card"><div class="sc-top"><span class="sc-label">Avg Confidence</span><div class="sc-icon" style="background:var(--success-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="sc-value" style="color:var(--success)">{{avgConfidence}}<span style="font-size:16px;color:var(--muted)">%</span></div><div class="sc-delta up">Across all scans</div></div>
+          <div class="stat-card"><div class="sc-top"><span class="sc-label">Review Rate</span><div class="sc-icon" style="background:var(--purple-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="sc-value" style="color:var(--purple)">{{reviewRate}}<span style="font-size:16px;color:var(--muted)">%</span></div><div class="sc-delta up">Scans reviewed by doctors</div></div>
+          <div class="stat-card"><div class="sc-top"><span class="sc-label">High Risk Alerts</span><div class="sc-icon" style="background:var(--danger-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div></div><div class="sc-value" style="color:var(--danger)">{{highRiskScans}}</div><div class="sc-delta">Require urgent attention</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Scan Confidence Trend</span><span style="font-size:12px;color:var(--muted)">All scans · Confidence %</span></div>
+            <div class="chart-wrap" style="height:180px">
+              <svg class="chart-svg" viewBox="0 0 400 160" preserveAspectRatio="none">
+                <defs><linearGradient id="aGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#185fa5" stop-opacity=".12"/><stop offset="100%" stop-color="#185fa5" stop-opacity="0"/></linearGradient><linearGradient id="aGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d4aa" stop-opacity=".12"/><stop offset="100%" stop-color="#00d4aa" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="40" x2="400" y2="40" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="0" y1="80" x2="400" y2="80" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="0" y1="120" x2="400" y2="120" stroke="#dde5f4" stroke-width="1" stroke-dasharray="4"/>
+                <polygon fill="url(#aGrad1)" [attr.points]="chartArea"/>
+                <polyline fill="none" stroke="#185fa5" stroke-width="2.5" [attr.points]="chartLine"/>
+                <circle [attr.cx]="chartLastX" [attr.cy]="chartLastY" r="5" fill="#185fa5" stroke="white" stroke-width="2"/>
+                <polygon fill="url(#aGrad2)" [attr.points]="chartReviewedArea"/>
+                <polyline fill="none" stroke="#00d4aa" stroke-width="2" stroke-dasharray="5" [attr.points]="chartReviewedLine"/>
+              </svg>
+            </div>
+            <div class="chart-labels">@for (l of chartLabels; track l) { <span>{{l}}</span> }</div>
+            <div class="chart-legend"><span class="legend-item"><span class="legend-dot" style="background:#185fa5"></span> All Scans</span><span class="legend-item"><span class="legend-dot" style="background:#00d4aa"></span> Reviewed</span></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Disease Distribution</span></div>
+            <div class="metric-list">
+              <div class="metric"><div class="metric-top"><span class="metric-lbl">Normal</span><span class="metric-val" style="color:var(--success)">{{pct(normalCount)}}%</span></div><div class="metric-bar"><div class="metric-fill" [style.width]="pct(normalCount) + '%'" style="background:var(--success)"></div></div></div>
+              <div class="metric"><div class="metric-top"><span class="metric-lbl">Diabetic Retinopathy</span><span class="metric-val" style="color:var(--danger)">{{pct(drCount)}}%</span></div><div class="metric-bar"><div class="metric-fill" [style.width]="pct(drCount) + '%'" style="background:var(--danger)"></div></div></div>
+              <div class="metric"><div class="metric-top"><span class="metric-lbl">Glaucoma</span><span class="metric-val" style="color:var(--warn)">{{pct(glaucomaCount)}}%</span></div><div class="metric-bar"><div class="metric-fill" [style.width]="pct(glaucomaCount) + '%'" style="background:var(--warn)"></div></div></div>
+              <div class="metric"><div class="metric-top"><span class="metric-lbl">Cataracts</span><span class="metric-val" style="color:var(--purple)">{{pct(cataractCount)}}%</span></div><div class="metric-bar"><div class="metric-fill" [style.width]="pct(cataractCount) + '%'" style="background:var(--purple)"></div></div></div>
+              <div class="metric"><div class="metric-top"><span class="metric-lbl">Macular Degeneration</span><span class="metric-val" style="color:var(--p)">{{pct(macularCount)}}%</span></div><div class="metric-bar"><div class="metric-fill" [style.width]="pct(macularCount) + '%'" style="background:var(--p)"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3-equal">
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Top Performing Doctors</span></div>
+            <div class="rank-list">
+              @for (td of topDoctors; track td.user.id; let i = $index) {
+                <div class="rank-item">
+                  <span class="rank-num">{{i + 1}}</span>
+                  <div class="rank-av" [style.background]="getUserColor(td.user)">{{getInitials(td.user)}}</div>
+                  <div><div class="rank-name">Dr. {{td.user.fname}} {{td.user.lname}}</div><div class="rank-sub">{{td.reviews}} scans reviewed · {{td.user.specialty || 'General'}}</div></div>
+                </div>
+              }
+              @if (topDoctors.length === 0) {
+                <div class="empty-state" style="padding:20px"><div class="empty-text">No doctor reviews yet</div></div>
+              }
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Platform Stats</span></div>
+            <div class="growth-stats">
+              <div class="growth-item"><div class="growth-label">Total Users</div><div class="growth-val" style="color:var(--p)">{{totalUsers}}</div></div>
+              <div class="growth-item"><div class="growth-label">Active Patients</div><div class="growth-val" style="color:var(--success)">{{totalActivePatients}}</div></div>
+              <div class="growth-item"><div class="growth-label">Active Doctors</div><div class="growth-val" style="color:var(--purple)">{{totalDoctors}}</div></div>
+              <div class="growth-item"><div class="growth-label">Messages Sent</div><div class="growth-val" style="color:var(--warn)">{{recentMessages}}</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Server Status</span></div>
+            <div class="server-list">
+              <div class="server-item"><span class="status-dot active"></span><div><div class="server-name">API Server</div><div class="server-sub">Uptime: 99.99%</div></div><span class="server-latency ok">12ms</span></div>
+              <div class="server-item"><span class="status-dot active"></span><div><div class="server-name">AI Engine</div><div class="server-sub">Uptime: 99.95%</div></div><span class="server-latency ok">45ms</span></div>
+              <div class="server-item"><span class="status-dot active"></span><div><div class="server-name">Database</div><div class="server-sub">Uptime: 99.99%</div></div><span class="server-latency ok">8ms</span></div>
+              <div class="server-item"><span class="status-dot pending"></span><div><div class="server-name">Storage CDN</div><div class="server-sub">Uptime: 99.8%</div></div><span class="server-latency warn">120ms</span></div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ══════ USERS SECTION ══════ -->
+      @if (activeLink === 'users') {
+        <div class="section-toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search users by name, email or role..." [(ngModel)]="userSearch">
+          </div>
+          <div class="toolbar-stats">
+            <span class="ts-item"><strong>{{allUsers.length}}</strong> Total</span>
+            <span class="ts-item"><span class="status-dot active"></span> {{activeUsersCount}} Active</span>
+            <span class="ts-item"><span class="status-dot pending"></span> {{pendingUsersCount}} Pending</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="admin-table full-table">
+              <thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                @for (u of filteredUsers; track u.id) {
+                  <tr>
+                    <td><div class="user-cell"><div class="user-cell-av" [style.background]="getUserColor(u)">{{getInitials(u)}}</div><div><div class="user-cell-name">{{u.fname}} {{u.lname}}</div><div class="user-cell-email">{{u.email}}</div></div></div></td>
+                    <td><span class="badge" [class.b-info]="u.role==='patient'" [class.b-ok]="u.role==='doctor'">{{u.role | titlecase}}</span></td>
+                    <td class="td-muted">{{u.joinedDate}}</td>
+                    <td><span class="status-dot" [class.active]="u.status==='active'" [class.pending]="u.status==='pending'" [class.inactive]="u.status==='inactive'"></span> {{u.status | titlecase}}</td>
+                    <td>
+                      <div class="action-btns">
+                        <button class="act-btn edit" (click)="toggleUserStatus(u)" title="Toggle status">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </button>
+                        <button class="act-btn delete" (click)="deleteUser(u)" title="Delete user">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (filteredUsers.length === 0) {
+            <div class="empty-state">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <div class="empty-text">No users found matching "{{userSearch}}"</div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ══════ DOCTORS SECTION ══════ -->
+      @if (activeLink === 'doctors') {
+        <div class="section-toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search doctors by name or specialty..." [(ngModel)]="doctorSearch">
+          </div>
+        </div>
+        @if (pendingDoctors.length > 0) {
+          <div class="panel" style="margin-bottom:18px;border:2px solid var(--warn)">
+            <div class="panel-hdr"><span class="panel-title" style="color:var(--warn)">⏳ Pending Approval ({{pendingDoctors.length}})</span></div>
+            <div class="doctor-grid">
+              @for (d of pendingDoctors; track d.id) {
+                <div class="doctor-card pending-card">
+                  <div class="dc-header">
+                    <div class="dc-av" [style.background]="getUserColor(d)">{{getInitials(d)}}</div>
+                    <span class="badge b-warn" style="position:absolute;top:12px;right:12px">Pending</span>
+                  </div>
+                  <div class="dc-name">Dr. {{d.fname}} {{d.lname}}</div>
+                  <div class="dc-spec">{{d.specialty || 'Not specified'}}</div>
+                  <div class="dc-email">{{d.email}}</div>
+                  <div class="dc-email">License: {{d.licenseNo || '—'}}</div>
+                  <div class="dc-actions" style="gap:8px">
+                    <button class="dc-btn approve-btn" (click)="approveDoctor(d)">✓ Approve</button>
+                    <button class="dc-btn reject-btn" (click)="rejectDoctor(d)">✕ Reject</button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        <div class="doctor-grid">
+          @for (d of activeDoctors; track d.id) {
+            <div class="doctor-card">
+              <div class="dc-header">
+                <div class="dc-av" [style.background]="getUserColor(d)">{{getInitials(d)}}</div>
+                <span class="status-dot active" style="position:absolute;top:16px;right:16px"></span>
+              </div>
+              <div class="dc-name">Dr. {{d.fname}} {{d.lname}}</div>
+              <div class="dc-spec">{{d.specialty || 'General'}}</div>
+              <div class="dc-email">{{d.email}}</div>
+              <div class="dc-stats">
+                <div class="dc-stat"><strong>{{d.experience || '—'}}</strong><span>Years Exp.</span></div>
+                <div class="dc-stat"><strong>{{d.licenseNo || '—'}}</strong><span>License</span></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ══════ REPORTS SECTION ══════ -->
+      @if (activeLink === 'reports') {
+        <div class="reports-grid">
+          <div class="report-card">
+            <div class="rpt-ico" style="background:var(--pl);color:var(--p)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div class="rpt-title">User Activity Report</div>
+            <div class="rpt-desc">Comprehensive overview of user registrations, logins, and activity patterns</div>
+            <div class="rpt-meta"><span>Last generated: Mar 20, 2026</span><span class="badge b-ok">Ready</span></div>
+            <button class="rpt-btn" (click)="downloadReport('User Activity Report')">Download PDF</button>
+          </div>
+          <div class="report-card">
+            <div class="rpt-ico" style="background:var(--success-bg);color:var(--success)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div class="rpt-title">Scan Analytics Report</div>
+            <div class="rpt-desc">Detailed analysis of scan volumes, AI detection rates, and accuracy metrics</div>
+            <div class="rpt-meta"><span>Last generated: Mar 21, 2026</span><span class="badge b-ok">Ready</span></div>
+            <button class="rpt-btn" (click)="downloadReport('Scan Analytics Report')">Download PDF</button>
+          </div>
+          <div class="report-card">
+            <div class="rpt-ico" style="background:var(--purple-bg);color:var(--purple)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20v-1a8 8 0 0116 0v1"/></svg></div>
+            <div class="rpt-title">Doctor Performance Report</div>
+            <div class="rpt-desc">Evaluation of doctor review times, diagnosis accuracy, and patient feedback</div>
+            <div class="rpt-meta"><span>Last generated: Mar 19, 2026</span><span class="badge b-ok">Ready</span></div>
+            <button class="rpt-btn" (click)="downloadReport('Doctor Performance Report')">Download PDF</button>
+          </div>
+          <div class="report-card">
+            <div class="rpt-ico" style="background:var(--warn-bg);color:var(--warn)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+            <div class="rpt-title">Financial Summary</div>
+            <div class="rpt-desc">Monthly revenue breakdown, subscription metrics, and billing overview</div>
+            <div class="rpt-meta"><span>Last generated: Mar 18, 2026</span><span class="badge b-warn">Pending</span></div>
+            <button class="rpt-btn" (click)="downloadReport('Financial Summary')">Generate Now</button>
+          </div>
+          <div class="report-card">
+            <div class="rpt-ico" style="background:var(--danger-bg);color:var(--danger)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="rpt-title">System Health Report</div>
+            <div class="rpt-desc">Server uptime, API response times, error rates, and infrastructure status</div>
+            <div class="rpt-meta"><span>Last generated: Mar 22, 2026</span><span class="badge b-ok">Ready</span></div>
+            <button class="rpt-btn" (click)="downloadReport('System Health Report')">Download PDF</button>
+          </div>
+          <div class="report-card">
+            <div class="rpt-ico" style="background:var(--success-bg);color:var(--success)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div class="rpt-title">Security Audit Report</div>
+            <div class="rpt-desc">Login attempt analysis, security incidents, and compliance overview</div>
+            <div class="rpt-meta"><span>Last generated: Mar 15, 2026</span><span class="badge b-ok">Ready</span></div>
+            <button class="rpt-btn" (click)="downloadReport('Security Audit Report')">Download PDF</button>
+          </div>
+        </div>
+      }
+
+      <!-- ══════ ALL SCANS SECTION ══════ -->
+      @if (activeLink === 'scans') {
+        <div class="section-toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search scans by ID, patient or result..." [(ngModel)]="scanSearch">
+          </div>
+          <div class="toolbar-stats">
+            <span class="ts-item"><strong>{{allScans.length}}</strong> Total</span>
+            <span class="ts-item"><span class="badge b-danger">{{allScans.filter(s => s.risk === 'high').length}} High Risk</span></span>
+            <span class="ts-item"><span class="badge b-warn">{{allScans.filter(s => s.status === 'pending').length}} Pending</span></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="admin-table full-table">
+              <thead><tr><th>Scan ID</th><th>Patient</th><th>Date</th><th>Result</th><th>Confidence</th><th>Risk</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (s of filteredScans; track s.id) {
+                  <tr>
+                    <td><strong>{{s.id}}</strong></td>
+                    <td>{{s.patientName}}</td>
+                    <td class="td-muted">{{s.date}}</td>
+                    <td>{{s.result}}</td>
+                    <td>
+                      <div class="conf-wrap"><div class="conf-bar"><div class="conf-fill" [style.width]="s.confidence + '%'" [style.background]="s.confidence > 90 ? 'var(--success)' : s.confidence > 80 ? 'var(--warn)' : 'var(--danger)'"></div></div><span class="conf-val" [style.color]="s.confidence > 90 ? 'var(--success)' : s.confidence > 80 ? 'var(--warn)' : 'var(--danger)'">{{s.confidence}}%</span></div>
+                    </td>
+                    <td><span class="badge" [class.b-danger]="s.risk==='high'" [class.b-warn]="s.risk==='medium'" [class.b-ok]="s.risk==='low'">{{s.risk | titlecase}}</span></td>
+                    <td><span class="badge" [class.b-ok]="s.status==='reviewed'" [class.b-warn]="s.status==='pending'">{{s.status | titlecase}}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- ══════ SETTINGS SECTION ══════ -->
+      @if (activeLink === 'settings') {
+        <div class="settings-grid">
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">General Settings</span></div>
+            <div class="setting-list">
+              <div class="setting-item">
+                <div><div class="setting-label">Maintenance Mode</div><div class="setting-desc">Temporarily disable the platform for maintenance</div></div>
+                <label class="toggle"><input type="checkbox" [(ngModel)]="maintenanceMode"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-item">
+                <div><div class="setting-label">Email Notifications</div><div class="setting-desc">Send email alerts for important system events</div></div>
+                <label class="toggle"><input type="checkbox" [(ngModel)]="emailNotifications"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-item">
+                <div><div class="setting-label">Auto Backup</div><div class="setting-desc">Automatically backup database every 24 hours</div></div>
+                <label class="toggle"><input type="checkbox" [(ngModel)]="autoBackup"><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-hdr"><span class="panel-title">Security Settings</span></div>
+            <div class="setting-list">
+              <div class="setting-item">
+                <div><div class="setting-label">Two-Factor Authentication</div><div class="setting-desc">Require 2FA for all admin accounts</div></div>
+                <label class="toggle"><input type="checkbox" [(ngModel)]="twoFactorAuth"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="setting-item">
+                <div><div class="setting-label">API Rate Limit</div><div class="setting-desc">Maximum requests per minute per user</div></div>
+                <input type="number" class="setting-input" [(ngModel)]="apiRateLimit">
+              </div>
+              <div class="setting-item">
+                <div><div class="setting-label">Session Timeout</div><div class="setting-desc">Auto-logout after inactivity (minutes)</div></div>
+                <input type="number" class="setting-input" [(ngModel)]="sessionTimeout">
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ══════ AUDIT LOGS SECTION ══════ -->
+      @if (activeLink === 'logs') {
+        <div class="section-toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search logs by action or user..." [(ngModel)]="logSearch">
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="admin-table full-table">
+              <thead><tr><th>Action</th><th>User</th><th>Time</th><th>Type</th></tr></thead>
+              <tbody>
+                @for (l of filteredLogs; track l.action + l.time) {
+                  <tr>
+                    <td><strong>{{l.action}}</strong></td>
+                    <td class="td-muted">{{l.user}}</td>
+                    <td class="td-muted">{{l.time}}</td>
+                    <td><span class="badge" [class.b-info]="l.type==='security'" [class.b-ok]="l.type==='system'" [class.b-purple]="l.type==='user'">{{l.type | titlecase}}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </main>
+</div>

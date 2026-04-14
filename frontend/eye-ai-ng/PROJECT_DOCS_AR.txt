@@ -1,0 +1,762 @@
+═══════════════════════════════════════════════════════════════════════════
+   EyeCare AI — شرح المشروع بالكامل
+   Full Project Documentation
+═══════════════════════════════════════════════════════════════════════════
+
+
+══════════════════════════════════════════
+  ❶ نبذة عن المشروع
+══════════════════════════════════════════
+
+  الاسم:       EyeCare AI
+  النوع:       تطبيق ويب لتحليل صور شبكية العين بالذكاء الاصطناعي
+  الإطار:      Angular 21
+  اللغة:       TypeScript
+  التصميم:     CSS Variables (Dark/Light Mode)
+  الأيقونات:   Bootstrap Icons
+  الـ PDF:     jsPDF
+
+  الوظيفة الأساسية:
+    المريض يرفع صورة لشبكية العين ← الـ AI يحللها ←
+    يطلع نتيجة (سليمة/مرض) ← الدكتور يراجع ← تقرير PDF
+
+
+══════════════════════════════════════════
+  ❷ تشغيل المشروع
+══════════════════════════════════════════
+
+  ── المتطلبات: ──
+    ● Node.js v18+
+    ● npm
+
+  ── التشغيل: ──
+
+    1. افتح Terminal في مجلد المشروع:
+
+       cd "d:\AI Eye Project\eye-ai-ng"
+
+    2. ثبّت الـ dependencies (أول مرة بس):
+
+       npm install
+
+    3. شغّل السيرفر:
+
+       npm start
+       أو
+       npx ng serve
+
+    4. افتح المتصفح:
+
+       http://localhost:4200
+
+  ── البناء للنشر (Production): ──
+
+       npm run build
+
+    الملفات بتطلع في:  dist/eye-ai-ng/
+
+
+══════════════════════════════════════════
+  ❸ هيكل المشروع (Project Structure)
+══════════════════════════════════════════
+
+  eye-ai-ng/
+  ├── src/
+  │   ├── app/
+  │   │   ├── app.ts                    ← المكون الرئيسي (Root Component)
+  │   │   ├── app.html                  ← قالب المكون الرئيسي
+  │   │   ├── app.css                   ← ستايل المكون الرئيسي
+  │   │   ├── app.routes.ts             ← كل الـ Routes (16 صفحة)
+  │   │   ├── app.config.ts             ← إعدادات Angular
+  │   │   │
+  │   │   ├── components/               ← المكونات المشتركة
+  │   │   │   ├── navbar/               ← شريط التنقل (Navbar)
+  │   │   │   └── footer/               ← الـ Footer
+  │   │   │
+  │   │   ├── pages/                    ← كل صفحات الموقع (16 صفحة)
+  │   │   │   ├── index-page/           ← الصفحة الرئيسية
+  │   │   │   ├── about-page/           ← من نحن
+  │   │   │   ├── services-page/        ← الخدمات
+  │   │   │   ├── contact-page/         ← اتصل بنا
+  │   │   │   ├── login-page/           ← تسجيل الدخول
+  │   │   │   ├── register-page/        ← إنشاء حساب
+  │   │   │   ├── forget-password-page/ ← نسيت كلمة السر
+  │   │   │   ├── otp-page/             ← كود التحقق
+  │   │   │   ├── resend-page/          ← إعادة إرسال الكود
+  │   │   │   ├── pending-page/         ← حالة الدكتور المعلقة
+  │   │   │   ├── dashboard-page/       ← لوحة تحكم المريض
+  │   │   │   ├── doctor-dashboard/     ← لوحة تحكم الدكتور
+  │   │   │   ├── admin-dashboard/      ← لوحة تحكم الأدمن
+  │   │   │   ├── upload-page/          ← رفع صورة للتحليل
+  │   │   │   ├── results-page/         ← نتيجة التحليل
+  │   │   │   └── reports-page/         ← التقارير
+  │   │   │
+  │   │   ├── services/                 ← الخدمات (البيانات والـ API)
+  │   │   │   ├── data.service.ts       ← إدارة البيانات (localStorage + API)
+  │   │   │   ├── api.service.ts        ← طلبات HTTP للباك إند
+  │   │   │   └── theme.service.ts      ← التحكم في الثيم (Dark/Light)
+  │   │   │
+  │   │   ├── guards/
+  │   │   │   └── auth.guard.ts         ← حماية الصفحات (Route Guard)
+  │   │   │
+  │   │   └── interceptors/
+  │   │       └── auth.interceptor.ts   ← إضافة Token تلقائياً للطلبات
+  │   │
+  │   ├── environments/
+  │   │   └── environment.ts            ← إعدادات البيئة (API URL, useApi)
+  │   │
+  │   ├── index.html                    ← صفحة HTML الأساسية
+  │   └── styles.css                    ← الستايلات العامة + CSS Variables
+  │
+  ├── package.json                      ← الـ dependencies
+  ├── API_INTEGRATION_GUIDE.txt         ← دليل ربط الـ API (إنجليزي)
+  └── BACKEND_GUIDE_AR.txt              ← دليل ربط الـ API (عربي)
+
+
+══════════════════════════════════════════
+  ❹ الصفحات العامة (Public Pages)
+══════════════════════════════════════════
+
+  الـ Navbar والـ Footer بيظهروا فقط في الصفحات العامة:
+  /, /about, /services, /contact
+
+  ──────────────────────────────────────
+  A. الصفحة الرئيسية (index-page)
+  ──────────────────────────────────────
+    المسار:  /
+    الملفات: pages/index-page/
+    الوظيفة:
+      ● Landing page بتصميم احترافي
+      ● Hero section بشرح مختصر
+      ● أقسام الخدمات والمميزات
+      ● زرار يوديك لصفحة التسجيل أو الدخول
+      ● دعم Dark/Light mode
+
+  ──────────────────────────────────────
+  B. من نحن (about-page)
+  ──────────────────────────────────────
+    المسار:  /about
+    الوظيفة:
+      ● معلومات عن الفريق والمشروع
+      ● رؤية ورسالة
+
+  ──────────────────────────────────────
+  C. الخدمات (services-page)
+  ──────────────────────────────────────
+    المسار:  /services
+    الوظيفة:
+      ● شرح خدمات الـ AI (تحليل صور، تشخيص أمراض)
+      ● أنواع الأمراض اللي بيكشفها
+
+  ──────────────────────────────────────
+  D. اتصل بنا (contact-page)
+  ──────────────────────────────────────
+    المسار:  /contact
+    الوظيفة:
+      ● نموذج اتصال
+      ● معلومات التواصل
+
+
+══════════════════════════════════════════
+  ❺ نظام المصادقة (Authentication)
+══════════════════════════════════════════
+
+  ──────────────────────────────────────
+  A. تسجيل الدخول (login-page)
+  ──────────────────────────────────────
+    المسار:  /login
+    الملفات: pages/login-page/
+    الوظيفة:
+      ● اختيار الدور (مريض / دكتور / أدمن)
+      ● تسجيل الدخول بالإيميل أو اليوزرنيم
+      ● التحقق من كلمة السر
+      ● التوجيه حسب الدور:
+        - patient → /dashboard
+        - doctor → /doctor-dashboard
+        - admin → /admin-dashboard
+      ● لو الدكتور pending → /pending
+      ● رابط "Forgot password?" → /forget-password
+
+    الكود المهم (login-page.component.ts):
+      doLogin() → يتحقق من البيانات → data.login() أو loginApi()
+
+  ──────────────────────────────────────
+  B. إنشاء حساب (register-page)
+  ──────────────────────────────────────
+    المسار:  /register
+    الملفات: pages/register-page/
+    الوظيفة:
+      ● نموذج من 3 خطوات (Wizard):
+
+        Step 1 — البيانات الأساسية:
+          ● الاسم الأول + الأخير
+          ● اسم المستخدم (username) — فريد
+          ● الإيميل — فريد
+          ● كلمة السر مع checklist مرئي:
+            ✓ 8 حروف على الأقل
+            ✓ حرف كبير (A-Z)
+            ✓ حرف صغير (a-z)
+            ✓ رقم (0-9)
+            ✓ رمز خاص (!@#$...)
+          ● رقم الهاتف
+          ● اختيار الدور (مريض/دكتور)
+
+        Step 2 — بيانات إضافية:
+          ● المريض: تاريخ الميلاد + النوع + فصيلة الدم
+          ● الدكتور: التخصص + رقم الترخيص + المستشفى + الخبرة
+
+        Step 3 — المراجعة والتأكيد:
+          ● ملخص كل البيانات
+          ● قبول الشروط
+          ● زرار "Create Account"
+
+    الكود المهم (register-page.component.ts):
+      goStep2() → التحقق من Step 1
+      goStep3() → التحقق من Step 2
+      doRegister() → data.register() أو registerApi()
+
+  ──────────────────────────────────────
+  C. نسيت كلمة السر (forget-password-page)
+  ──────────────────────────────────────
+    المسار:  /forget-password
+    الملفات: pages/forget-password-page/
+    الوظيفة:
+      ● إدخال الإيميل أو اليوزرنيم
+      ● التحقق من وجود الحساب
+      ● التوجيه لصفحة الـ OTP
+
+    الكود: submit() → findUserByIdentifier() → navigate('/otp')
+
+  ──────────────────────────────────────
+  D. كود التحقق (otp-page)
+  ──────────────────────────────────────
+    المسار:  /otp
+    الملفات: pages/otp-page/
+    الوظيفة:
+      ● 4 خطوات:
+
+        Step 1: إدخال الإيميل/يوزرنيم (أو يجي من forget-password)
+        Step 2: إدخال كود OTP (6 أرقام)
+          - Timer ساعة كاملة (59:59)
+          - Resend مع cooldown 30 ثانية
+          - رابط لصفحة Resend
+        Step 3: إدخال كلمة السر الجديدة
+          - نفس قواعد كلمة السر مع checklist مرئي
+          - تأكيد كلمة السر
+        Step 4: رسالة نجاح + توجيه لصفحة Login
+
+    الكود المهم (otp-page.component.ts):
+      goStep2() → يتحقق من المستخدم ويبدأ Timer
+      goStep3() → يتحقق من الـ OTP
+      doReset() → يغير كلمة السر
+      resendReset() → يعيد إرسال الكود
+
+  ──────────────────────────────────────
+  E. إعادة إرسال الكود (resend-page)
+  ──────────────────────────────────────
+    المسار:  /resend
+    الملفات: pages/resend-page/
+    الوظيفة:
+      ● إدخال الإيميل/يوزرنيم
+      ● إرسال كود جديد
+      ● عرض تأكيد:
+        - عدد مرات الإرسال
+        - الكود صالح لساعة
+        - Cooldown 60 ثانية بين كل إرسال
+      ● بعد الإرسال → التوجيه أوتوماتيك لصفحة OTP
+
+  ──────────────────────────────────────
+  F. حالة معلقة (pending-page)
+  ──────────────────────────────────────
+    المسار:  /pending
+    الملفات: pages/pending-page/
+    الوظيفة:
+      ● تظهر للدكاترة بعد التسجيل
+      ● "حسابك في انتظار موافقة الأدمن"
+
+
+══════════════════════════════════════════
+  ❻ لوحات التحكم (Dashboards)
+══════════════════════════════════════════
+
+  ──────────────────────────────────────
+  A. لوحة تحكم المريض (dashboard-page)
+  ──────────────────────────────────────
+    المسار:  /dashboard
+    الملفات: pages/dashboard-page/
+    التبويبات: Dashboard | Upload | Reports | Messages | Profile | Settings
+
+    الوظائف:
+      ● Dashboard:
+        - إحصائيات (إجمالي الفحوصات، المكتملة، المعلقة)
+        - Health Score (نسبة الفحوصات السليمة)
+        - Chart بياني (Confidence trend)
+        - آخر الفحوصات
+        - الدكاترة المتاحين
+
+      ● Upload (رابط لصفحة /upload):
+        - رفع صورة شبكية العين
+        - Drag & Drop أو اختيار ملف
+        - تحليل AI يستغرق ~3 ثواني
+        - بعد التحليل → /results
+
+      ● Reports:
+        - جدول بكل الفحوصات
+        - ID + التاريخ + النتيجة + الثقة + المخاطرة + الحالة
+
+      ● Profile (قابل للتعديل):
+        - عرض كل بيانات التسجيل
+        - زرار "Edit Profile":
+          - تعديل: Username, الاسم, الهاتف, تاريخ الميلاد, النوع, فصيلة الدم
+          - غير قابل للتعديل: الإيميل, تاريخ الانضمام
+        - زرار Save/Cancel
+        - رسالة نجاح بعد الحفظ
+
+      ● Settings:
+        - تفضيلات الإشعارات
+
+    الكود المهم (dashboard-page.component.ts):
+      ngOnInit() → يحمل بيانات المريض
+      myScans → الفحوصات
+      healthScore → نسبة الصحة
+      chartLine / chartArea → بيانات الـ Chart
+      startEditProfile() / saveProfile() / cancelEditProfile()
+
+  ──────────────────────────────────────
+  B. لوحة تحكم الدكتور (doctor-dashboard)
+  ──────────────────────────────────────
+    المسار:  /doctor-dashboard
+    الملفات: pages/doctor-dashboard/
+    التبويبات: Dashboard | Patients | Scans | Messages | Reports | Settings
+
+    الوظائف:
+      ● Dashboard:
+        - إحصائيات (المرضى، الفحوصات المعلقة، دقة التشخيص)
+        - Chart بياني
+
+      ● Patients:
+        - قائمة المرضى
+
+      ● Scans (المراجعة):
+        - الفحوصات المعلقة (Pending)
+        - كتابة ملاحظات
+        - زرار "Approve" لإتمام المراجعة
+        - الفحوصات المكتملة (Reviewed)
+
+      ● Messages:
+        - محادثات مع المرضى
+        - Real-time chat interface
+        - إرسال واستقبال رسائل
+
+      ● Reports:
+        - تقارير المرضى
+
+    الكود المهم (doctor-dashboard.component.ts):
+      approveScan() → مراجعة فحص
+      sendMsg() → إرسال رسالة
+      chatPartners → قائمة المحادثات
+
+  ──────────────────────────────────────
+  C. لوحة تحكم الأدمن (admin-dashboard)
+  ──────────────────────────────────────
+    المسار:  /admin-dashboard
+    الملفات: pages/admin-dashboard/
+    التبويبات: Dashboard | Users | Doctors | Scans | Logs | Settings
+
+    الوظائف:
+      ● Dashboard:
+        - إحصائيات شاملة (مستخدمين، دكاترة، فحوصات)
+        - Charts (Confidence trend + Reviewed line)
+        - توزيع الأمراض (Normal, DR, Glaucoma, Cataract, Macular)
+        - أفضل الدكاترة (بعدد المراجعات)
+        - تحميل تقرير PDF
+
+      ● Users (إدارة المستخدمين):
+        - جدول كل المستخدمين
+        - بحث بالاسم/الإيميل/الدور
+        - تغيير الحالة (Active ↔ Inactive)
+        - حذف مستخدم
+
+      ● Doctors (إدارة الدكاترة):
+        - الدكاترة المعلقين (Pending) → Approve / Reject
+        - الدكاترة النشطين (Active)
+
+      ● Scans:
+        - كل الفحوصات في النظام
+        - بحث بالاسم/النتيجة/ID
+
+      ● Logs (سجل العمليات):
+        - كل العمليات اللي حصلت في النظام
+        - نوع العملية (security, user, system)
+
+      ● Settings:
+        - Maintenance mode
+        - إعدادات الأمان
+
+    الكود المهم (admin-dashboard.component.ts):
+      toggleUserStatus() → تفعيل/تعطيل مستخدم
+      deleteUser() → حذف مستخدم
+      approveDoctor() / rejectDoctor() → إدارة طلبات الدكاترة
+      downloadReport() → تحميل تقرير PDF (jsPDF)
+
+
+══════════════════════════════════════════
+  ❼ صفحات إضافية
+══════════════════════════════════════════
+
+  ──────────────────────────────────────
+  A. رفع صورة (upload-page)
+  ──────────────────────────────────────
+    المسار:  /upload
+    الملفات: pages/upload-page/
+    الوظيفة:
+      ● Drag & Drop zone لرفع الصورة
+      ● حد أقصى 10 MB
+      ● عرض اسم الملف والحجم
+      ● زرار "Analyze image" → يشتغل ~3 ثواني
+      ● يولد نتيجة عشوائية (offline) أو يبعت للـ AI (API)
+      ● بيحفظ الـ scan في DataService
+      ● بينقل لصفحة النتائج (/results)
+
+    الكود المهم (upload-page.component.ts):
+      loadFile() → يحمل الملف ويعرضه
+      runAnalysis() → يولد نتيجة ← يحفظ scan ← navigate('/results')
+
+  ──────────────────────────────────────
+  B. نتائج التحليل (results-page)
+  ──────────────────────────────────────
+    المسار:  /results
+    الملفات: pages/results-page/
+    الوظيفة:
+      ● عرض نتيجة آخر تحليل
+      ● النتيجة + نسبة الثقة + مستوى المخاطرة
+      ● ألوان حسب المخاطرة (أخضر/أصفر/أحمر)
+
+  ──────────────────────────────────────
+  C. التقارير (reports-page)
+  ──────────────────────────────────────
+    المسار:  /reports
+    الملفات: pages/reports-page/
+    الوظيفة:
+      ● جدول بكل الفحوصات السابقة
+      ● تحميل تقرير PDF
+
+
+══════════════════════════════════════════
+  ❽ الخدمات (Services)
+══════════════════════════════════════════
+
+  ──────────────────────────────────────
+  A. DataService (data.service.ts)
+  ──────────────────────────────────────
+    الدور: الطبقة المركزية لإدارة البيانات
+
+    البيانات اللي بيديرها:
+      ● users[]        → كل المستخدمين
+      ● scans[]        → كل الفحوصات
+      ● messages[]     → كل الرسائل
+      ● auditLogs[]    → سجل العمليات
+      ● notifications[]→ الإشعارات
+      ● currentUser    → المستخدم الحالي
+
+    الوضع الحالي (Offline):
+      ● بيخزن كل حاجة في localStorage
+      ● بيحمل Seed Data أول مرة (مستخدمين + فحوصات + رسائل وهمية)
+      ● بيتحدث لما تعمل أي عملية (register/login/scan/etc)
+
+    خاصية useApi:
+      ● لو false → بيستخدم localStorage
+      ● لو true → بيستخدم ApiService
+
+    المِيثودز المهمة:
+      ● login(identifier, password, role)     → تسجيل دخول
+      ● register(userData)                    → إنشاء حساب
+      ● findUserByIdentifier(identifier)      → بحث بالإيميل/يوزرنيم
+      ● updateProfile(userId, data)           → تعديل البروفايل
+      ● resetPassword(identifier, newPassword)→ تغيير كلمة السر
+      ● getScansForPatient(patientId)         → فحوصات مريض
+      ● getPendingScans()                     → الفحوصات المعلقة
+      ● reviewScan(scanId, notes, doctorId)   → مراجعة فحص
+      ● sendMessage(...)                      → إرسال رسالة
+      ● getConversation(id1, id2)             → محادثة بين اتنين
+      ● approveDoctor(id)                     → موافقة على دكتور
+      ● rejectDoctor(id)                      → رفض دكتور
+      ● toggleUserStatus(id)                  → تفعيل/تعطيل
+      ● deleteUser(id)                        → حذف
+      ● addLog(action, user, type)            → إضافة سجل
+
+    Seed Data (بيانات أولية):
+      ● 5 مستخدمين (3 مرضى + 1 دكتور + 1 أدمن)
+      ● 6 فحوصات (متنوعة النتائج)
+      ● 4 رسائل
+      ● 4 سجلات
+      ● SEED_VERSION = '3' (بيتحدث لما تتغير البيانات)
+
+    حسابات الاختبار:
+      ┌──────────────────────────────────────────────────────┐
+      │  الدور    │ الإيميل                │ الباسورد        │
+      ├──────────────────────────────────────────────────────┤
+      │  patient  │ ahmed@eyecare.com      │ Test@123        │
+      │  patient  │ mona@eyecare.com       │ Test@123        │
+      │  patient  │ khaled@eyecare.com     │ Test@123        │
+      │  doctor   │ eman@eyecare.com       │ Test@123        │
+      │  admin    │ admin@eyecare.com      │ Admin@123       │
+      └──────────────────────────────────────────────────────┘
+
+  ──────────────────────────────────────
+  B. ApiService (api.service.ts)
+  ──────────────────────────────────────
+    الدور: كل طلبات HTTP للباك إند
+
+    فيه الـ endpoints التالية جاهزة:
+
+      Auth:
+        ● login(identifier, password, role)
+        ● register(userData)
+        ● logout()
+        ● getProfile()
+        ● updateProfile(data)
+        ● forgotPassword(identifier)
+        ● verifyOtp(identifier, otpCode)
+        ● resendOtp(identifier)
+        ● resetPassword(resetToken, newPassword)
+        ● checkUsername(username)
+        ● checkEmail(email)
+
+      Users (Admin):
+        ● getUsers(page, limit)
+        ● getUserById(id)
+        ● getPatients()
+        ● getDoctors()
+        ● toggleUserStatus(userId)
+        ● deleteUser(userId)
+
+      Doctors:
+        ● getPendingDoctors()
+        ● approveDoctor(doctorId)
+        ● rejectDoctor(doctorId)
+
+      Scans:
+        ● getScans()
+        ● getScanById(scanId)
+        ● getScansForPatient(patientId)
+        ● getPendingScans()
+        ● getReviewedScans()
+        ● uploadScan(imageFile, patientId)
+        ● reviewScan(scanId, notes, doctorId)
+
+      Messages:
+        ● getMessagesForUser(userId)
+        ● getConversation(userId1, userId2)
+        ● getConversationPartners(userId)
+        ● sendMessage(fromId, toId, fromName, text, fromRole)
+
+      Notifications:
+        ● getNotifications(userId)
+        ● markNotificationRead(notificationId)
+        ● markAllNotificationsRead(userId)
+
+      Dashboard:
+        ● getDashboardStats()
+        ● getAuditLogs(page, limit)
+        ● downloadReport(scanId)
+
+    إدارة الـ Token:
+      ● setToken(token) → يخزن في localStorage
+      ● clearToken() → يمسح
+      ● كل request بيبعت Authorization: Bearer <token>
+
+    Error Handling:
+      ● 400 → Bad request
+      ● 401 → Session expired (بيمسح الـ token)
+      ● 403 → Permission denied
+      ● 404 → Not found
+      ● 500 → Server error
+      ● Network error → "Unable to connect to server"
+
+  ──────────────────────────────────────
+  C. ThemeService (theme.service.ts)
+  ──────────────────────────────────────
+    الدور: التحكم في Dark/Light mode
+
+    ● بيخزن الإعداد في localStorage ('eye-ai-theme')
+    ● toggleTheme() → بيبدل بين light و dark
+    ● بيضيف class 'dark' على body + data-theme attribute
+    ● كل الستايلات بتستخدم CSS Variables
+
+
+══════════════════════════════════════════
+  ❾ النماذج البيانية (Data Models)
+══════════════════════════════════════════
+
+  ── User: ──
+    id          string           معرف فريد
+    username    string           اسم المستخدم (فريد)
+    fname       string           الاسم الأول
+    lname       string           اسم العائلة
+    email       string           الإيميل (فريد)
+    password    string           كلمة السر
+    role        patient/doctor/admin
+    status      active/pending/inactive
+    joinedDate  string           تاريخ الانضمام
+    phone?      string           رقم الهاتف
+    dob?        string           تاريخ الميلاد (مريض)
+    gender?     string           النوع (مريض)
+    bloodType?  string           فصيلة الدم (مريض)
+    specialty?  string           التخصص (دكتور)
+    licenseNo?  string           رقم الترخيص (دكتور)
+    hospital?   string           المستشفى (دكتور)
+    experience? string           سنوات الخبرة (دكتور)
+
+  ── Scan: ──
+    id            string         معرف الفحص
+    patientId     string         معرف المريض
+    patientName   string         اسم المريض
+    date          string         تاريخ الفحص
+    result        string         نتيجة التحليل
+    confidence    number         نسبة الثقة (0-100)
+    risk          low/medium/high
+    status        pending/reviewed
+    doctorNotes?  string         ملاحظات الدكتور
+    reviewedBy?   string         معرف الدكتور المراجع
+
+  ── Message: ──
+    id        string           معرف الرسالة
+    fromId    string           المرسل
+    toId      string           المستقبل
+    fromName  string           اسم المرسل
+    text      string           نص الرسالة
+    time      string           الوقت
+    fromRole  patient/doctor
+
+  ── AuditLog: ──
+    action    string           وصف العملية
+    user      string           من نفذها
+    time      string           الوقت
+    type      user/system/security
+
+  ── Notification: ──
+    userId    string           المستخدم
+    text      string           النص
+    time      string           الوقت
+    read      boolean          مقروء/غير مقروء
+
+
+══════════════════════════════════════════
+  ❿ الـ Routes (المسارات)
+══════════════════════════════════════════
+
+  ┌─────────────────────┬──────────────────────────────────┬──────────────┐
+  │  المسار             │  الصفحة                          │  الحماية     │
+  ├─────────────────────┼──────────────────────────────────┼──────────────┤
+  │  /                  │  الصفحة الرئيسية                 │  عام         │
+  │  /about             │  من نحن                          │  عام         │
+  │  /services          │  الخدمات                         │  عام         │
+  │  /contact           │  اتصل بنا                       │  عام         │
+  │  /login             │  تسجيل الدخول                    │  عام         │
+  │  /register          │  إنشاء حساب                     │  عام         │
+  │  /forget-password   │  نسيت كلمة السر                 │  عام         │
+  │  /resend            │  إعادة إرسال الكود               │  عام         │
+  │  /otp               │  كود التحقق                     │  عام         │
+  │  /pending           │  حساب معلق                      │  عام         │
+  │  /dashboard         │  لوحة تحكم المريض               │  patient     │
+  │  /doctor-dashboard  │  لوحة تحكم الدكتور              │  doctor      │
+  │  /admin-dashboard   │  لوحة تحكم الأدمن               │  admin       │
+  │  /upload            │  رفع صورة                       │  patient     │
+  │  /results           │  نتائج التحليل                  │  patient     │
+  │  /reports           │  التقارير                        │  patient     │
+  │  /**                │  إعادة توجيه للرئيسية            │  —           │
+  └─────────────────────┴──────────────────────────────────┴──────────────┘
+
+
+══════════════════════════════════════════
+  ⓫ التصميم (CSS Architecture)
+══════════════════════════════════════════
+
+  ● CSS Variables (في styles.css):
+    --p         → اللون الأساسي (أزرق)
+    --pd        → اللون الأساسي الداكن
+    --pl        → اللون الأساسي الفاتح
+    --bg        → لون الخلفية
+    --card      → لون الكرت
+    --text      → لون النص
+    --muted     → لون النص الثانوي
+    --border    → لون الحدود
+    --success   → أخضر
+    --danger    → أحمر
+    --warning   → أصفر
+    --r         → border-radius كبير
+    --rsm       → border-radius صغير
+
+  ● Dark Mode:
+    body.dark بيغير كل الـ variables
+    مثال: --bg: #111 بدل #f4f6fa
+
+  ● كل Component عنده CSS خاص بيه (Component Scoping)
+  ● Responsive Design (media queries لكل الشاشات)
+
+
+══════════════════════════════════════════
+  ⓬ Flow Charts — سيناريوهات الاستخدام
+══════════════════════════════════════════
+
+  ── مريض جديد: ──
+    /register → يملى البيانات → حسابه active →
+    /dashboard → /upload → يرفع صورة →
+    /results → يشوف النتيجة →
+    /dashboard → Reports → يشوف كل فحوصاته
+
+  ── دكتور جديد: ──
+    /register (role=doctor) → حسابه pending →
+    /pending → ينتظر موافقة الأدمن →
+    لما الأدمن يعمل Approve →
+    /login → /doctor-dashboard →
+    Scans → يراجع الفحوصات → يكتب ملاحظات → Approve
+
+  ── نسيت كلمة السر: ──
+    /login → "Forgot password?" →
+    /forget-password → يدخل إيميل/يوزرنيم →
+    /otp → يدخل كود (6 أرقام) → Timer ساعة →
+    يدخل كلمة سر جديدة (مع checklist) →
+    نجح! → /login
+
+  ── الأدمن: ──
+    /login (role=admin) → /admin-dashboard →
+    Users → إدارة المستخدمين →
+    Doctors → موافقة/رفض دكاترة →
+    Scans → مراقبة الفحوصات →
+    Logs → سجل العمليات →
+    تحميل تقرير PDF
+
+
+══════════════════════════════════════════
+  ⓭ التقنيات المستخدمة
+══════════════════════════════════════════
+
+  ┌───────────────────┬──────────────────────────┐
+  │  التقنية          │  الإصدار                 │
+  ├───────────────────┼──────────────────────────┤
+  │  Angular          │  21.2.0                  │
+  │  TypeScript       │  5.9.2                   │
+  │  RxJS             │  7.8.0                   │
+  │  Bootstrap Icons  │  1.13.1                  │
+  │  jsPDF            │  4.2.0                   │
+  │  Node.js          │  20+                     │
+  └───────────────────┴──────────────────────────┘
+
+
+══════════════════════════════════════════
+  ⓮ ملفات مرجعية
+══════════════════════════════════════════
+
+  ┌────────────────────────────────┬──────────────────────────────┐
+  │  الملف                         │  الوظيفة                     │
+  ├────────────────────────────────┼──────────────────────────────┤
+  │  API_INTEGRATION_GUIDE.txt     │  كود ربط الـ API (إنجليزي)  │
+  │  BACKEND_GUIDE_AR.txt          │  دليل ربط الباك (عربي)      │
+  │  PROJECT_DOCS_AR.txt           │  شرح المشروع (هذا الملف)     │
+  │  src/environments/environment  │  إعدادات (useApi, apiUrl)    │
+  │  src/app/services/api.service  │  كل HTTP requests            │
+  │  src/app/services/data.service │  إدارة البيانات المركزية     │
+  │  src/app/app.routes.ts         │  كل المسارات                │
+  └────────────────────────────────┴──────────────────────────────┘
