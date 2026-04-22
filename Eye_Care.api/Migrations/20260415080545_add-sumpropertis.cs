@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Eye_Care.api.Migrations
 {
     /// <inheritdoc />
-    public partial class initial : Migration
+    public partial class addsumpropertis : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -33,6 +33,8 @@ namespace Eye_Care.api.Migrations
                     FirstName = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     Address = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    gender = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    BirthDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     refreshToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     refreshTokenExpiryTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ProfilImage = table.Column<string>(type: "nvarchar(max)", nullable: true),

@@ -11,7 +11,11 @@ namespace Eye_Care.api.DTOs.Responses
         public string? PhoneNumber { get; set; }
         public string UserName { get; set; }
         public string Email { get; set; }
-       
-      
+        public string gender { get; set; }
+        public DateTime BirthDate { get; set; }
+        public string? profileImage { get; set; }
+
+
+
     }
 }

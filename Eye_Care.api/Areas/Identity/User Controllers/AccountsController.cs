@@ -19,6 +19,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Eye_Care.api.Areas.Identity.Controllers
 {
@@ -49,7 +50,7 @@ namespace Eye_Care.api.Areas.Identity.Controllers
         public async Task<IActionResult> Register(RegisterRequest registerRequest)
         {
 
-
+            //
             ApplicationUser applicationUser = registerRequest.Adapt<ApplicationUser>();
 
             var result = await _userManager.CreateAsync(applicationUser, registerRequest.Password);
@@ -273,37 +274,54 @@ namespace Eye_Care.api.Areas.Identity.Controllers
 
             if (result is null)
             {
-                return CreatedAtAction("ValidateOTP", new { userId = validateOTPRequest.ApplicationUserId });
+               // return CreatedAtAction("ValidateOTP", new { userId = validateOTPRequest.ApplicationUserId });
+               return BadRequest();
             }
 
             return CreatedAtAction("ValidateOTP", new { userId = validateOTPRequest.ApplicationUserId });
         }
 
-        [HttpPost("ResetPassword")]
-        public async Task<IActionResult> ChangePassword(NewPasswordRequest newPasswordRequest)
-        {
+       [HttpPost("ResetPassword")]
+public async Task<IActionResult> ChangePassword(NewPasswordRequest newPasswordRequest)
+{
+    // 1. الحارس الشخصي: نتأكد إن الـ OTP اللي اليوزر بعته هو اللي في الداتا بيز
+    var otpResult = await _userOTPRepository.GetOneAsync(e => 
+        e.ApplicationUserId == newPasswordRequest.ApplicationUserId && 
+        e.OTP == newPasswordRequest.OTP && 
+        e.Status == true);
 
-            var user = await _userManager.FindByIdAsync(newPasswordRequest.ApplicationUserId);
+    // لو الـ OTP غلط أو مش موجود
+    if (otpResult == null)
+    {
+        return BadRequest(new { Message = "الرمز المدخل غير صحيح أو انتهت صلاحيته" });
+    }
 
-            if (user is null)
-            {
-                return NotFound(new ErrorModelResponse
-                {
-                    Code = "Invalid Cred.",
-                    Message = "Invalid User Name / Email OR Password"
-                });
-            }
+    // 2. لو الرمز صح، نبدأ إجراءات تغيير الباسورد
+    var user = await _userManager.FindByIdAsync(newPasswordRequest.ApplicationUserId);
+    if (user is null)
+    {
+        return NotFound(new ErrorModelResponse {
+            Code = "Invalid User",
+            Message = "المستخدم غير موجود"
+        });
+    }
 
-            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+    // توليد التوكن وتغيير الباسورد
+    var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+    var result = await _userManager.ResetPasswordAsync(user, token, newPasswordRequest.Password);
 
-            var result = await _userManager.ResetPasswordAsync(user, token, newPasswordRequest.Password);
+    if (!result.Succeeded)
+    {
+        return BadRequest(result.Errors);
+    }
 
+    // 3. حركة المحترفين: عطل الـ OTP ده عشان ميتستخدمش تاني
+    otpResult.Status = false;
+    _userOTPRepository.Edit(otpResult);
+            await _userOTPRepository.CommitAsync();
 
-            if (!result.Succeeded)
-                return BadRequest(result.Errors);
-
-            return Ok();
-        }
+    return Ok(new { Message = "تم تغيير كلمة المرور بنجاح" });
+}
 
 
         //[HttpPost("NewPassword")]
@@ -363,7 +381,7 @@ namespace Eye_Care.api.Areas.Identity.Controllers
                 {
                     Token = newAccessToken,
                     RefreshToken = newRefreshToken,
-                    ValidTo = "5 Minutes",
+                    ValidTo = "1 day",
                     RefreshTokenExpiration = "7 day"
                 }
             );
@@ -420,6 +438,79 @@ namespace Eye_Care.api.Areas.Identity.Controllers
             }
 
             return Ok(new { success = true, message = "Account deleted successfully." });
+        }
+
+        [HttpGet("GetProfile")]
+        [Authorize] // لازم يكون مسجل دخول
+        public async Task<IActionResult> GetProfile()
+        {
+            // بجيب الـ ID بتاع اليوزر من الـ Token اللي مبعوت في الـ Header
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null) return NotFound();
+
+            // برجع البيانات اللي محتاجها للبروفايل
+            return Ok(new
+            {
+               username= user.UserName,
+              email=  user.Email,
+              fname=  user.FirstName,
+               lname= user.LastName,
+              phone=  user.PhoneNumber,
+              dob=  user.BirthDate,
+              gender=  user.gender,
+              profileImage = user.ProfilImage,
+              address = user.Address
+                // وأي داتا تانية عندك في جدول الـ Users
+            });
+        }
+
+
+        [HttpPost("UploadImage")]
+        [Authorize] // مهم جداً عشان نعرف مين اليوزر
+        public async Task<IActionResult> UploadImage([FromForm] ImageUploadRequest model)
+        {
+            // 1. الحصول على اليوزر الحالي من الـ Token
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null) return Unauthorized();
+
+            // 2. التأكد من وجود ملف
+            if (model.file == null || model.file.Length == 0)
+                return BadRequest("No file uploaded.");
+
+            // 3. مسار الحفظ في wwwroot/images
+            var imagesFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images");
+            if (!Directory.Exists(imagesFolder)) Directory.CreateDirectory(imagesFolder);
+
+            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(model.file.FileName);
+            var filePath = Path.Combine(imagesFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await model.file.CopyToAsync(stream);
+            }
+
+            // 4. مسح الصورة القديمة من الـ wwwroot (اختياري لتوفير مساحة)
+            if (!string.IsNullOrEmpty(user.ProfilImage))
+            {
+                var oldImagePath = Path.Combine(imagesFolder, user.ProfilImage);
+                if (System.IO.File.Exists(oldImagePath)) System.IO.File.Delete(oldImagePath);
+            }
+
+            // 5. التحديث في قاعدة البيانات
+            user.ProfilImage = fileName; // تأكد إن اسم الحقل في الـ Model هو ProfilImage
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+            {
+                return Ok(new { profileImage = fileName });
+            }
+
+            return BadRequest("Failed to update user profile image.");
         }
     }
 }

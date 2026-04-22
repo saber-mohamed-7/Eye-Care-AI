@@ -13,6 +13,11 @@ namespace Eye_Care.api.Models
         public string LastName { get; set; } = string.Empty;
         [MaxLength(150)]
         public string? Address { get; set; }
+        [Required]
+        [MaxLength(10)]
+        public string gender { get; set; }
+        [Required]
+        public DateTime BirthDate { get; set; }
 
         public string ? refreshToken { get; set; }
         public DateTime refreshTokenExpiryTime { get; set; }
