@@ -12,13 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Eye_Care.api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-<<<<<<<< HEAD:Eye_Care.api/Migrations/20260415080545_add-sumpropertis.Designer.cs
-    [Migration("20260415080545_add-sumpropertis")]
-    partial class addsumpropertis
-========
     [Migration("20260413043310_InitialSetup")]
     partial class InitialSetup
->>>>>>>> d1a691a5181e01ddb33e562171f0ef948e9b616d:Eye_Care.api/Migrations/20260413043310_InitialSetup.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -30,6 +25,7 @@ namespace Eye_Care.api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            // ... وباقي الملف يكمل عادي
             modelBuilder.Entity("Eye_Care.api.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")

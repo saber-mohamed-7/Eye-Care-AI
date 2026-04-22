@@ -6,15 +6,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Eye_Care.api.Migrations
 {
     /// <inheritdoc />
-<<<<<<<< HEAD:Eye_Care.api/Migrations/20260415080545_add-sumpropertis.cs
-    public partial class addsumpropertis : Migration
-========
     public partial class InitialSetup : Migration
->>>>>>>> d1a691a5181e01ddb33e562171f0ef948e9b616d:Eye_Care.api/Migrations/20260413043310_InitialSetup.cs
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // ... باقي الكود اللي فيه الجداول زي ما هو
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
                 columns: table => new
