@@ -6,7 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Eye_Care.api.Migrations
 {
     /// <inheritdoc />
+<<<<<<<< HEAD:Eye_Care.api/Migrations/20260415080545_add-sumpropertis.cs
     public partial class addsumpropertis : Migration
+========
+    public partial class InitialSetup : Migration
+>>>>>>>> d1a691a5181e01ddb33e562171f0ef948e9b616d:Eye_Care.api/Migrations/20260413043310_InitialSetup.cs
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -38,6 +42,9 @@ namespace Eye_Care.api.Migrations
                     refreshToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     refreshTokenExpiryTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ProfilImage = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Role = table.Column<int>(type: "int", nullable: false),
+                    IsBlocked = table.Column<bool>(type: "bit", nullable: false),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -74,6 +81,21 @@ namespace Eye_Care.api.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SystemSettings",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Key = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SystemSettings", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AspNetRoleClaims",
                 columns: table => new
                 {
@@ -92,6 +114,28 @@ namespace Eye_Care.api.Migrations
                         principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Articles",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Title = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AuthorId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Articles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Articles_AspNetUsers_AuthorId",
+                        column: x => x.AuthorId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -180,6 +224,31 @@ namespace Eye_Care.api.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PatientHistories",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Age = table.Column<int>(type: "int", nullable: false),
+                    Gender = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EyeSide = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DiabetesDuration = table.Column<int>(type: "int", nullable: false),
+                    Hypertension = table.Column<bool>(type: "bit", nullable: false),
+                    FamilyHistory = table.Column<bool>(type: "bit", nullable: false),
+                    Symptoms = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PatientId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PatientHistories", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PatientHistories_AspNetUsers_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Scans",
                 columns: table => new
                 {
@@ -223,6 +292,28 @@ namespace Eye_Care.api.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "FundusImages",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EyeSide = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FileSize = table.Column<long>(type: "bigint", nullable: false),
+                    UploadedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PatientHistoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FundusImages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_FundusImages_PatientHistories_PatientHistoryId",
+                        column: x => x.PatientHistoryId,
+                        principalTable: "PatientHistories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "scanResults",
                 columns: table => new
                 {
@@ -240,6 +331,33 @@ namespace Eye_Care.api.Migrations
                         principalTable: "Scans",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DiagnosisResults",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    DRProbability = table.Column<double>(type: "float", nullable: false),
+                    GlaucomaProbability = table.Column<double>(type: "float", nullable: false),
+                    AMDProbability = table.Column<double>(type: "float", nullable: false),
+                    OverallSeverity = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ReportText = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PdfUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    FundusImageId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    IsSuccessful = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DiagnosisResults", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DiagnosisResults_FundusImages_FundusImageId",
+                        column: x => x.FundusImageId,
+                        principalTable: "FundusImages",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -266,6 +384,11 @@ namespace Eye_Care.api.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Articles_AuthorId",
+                table: "Articles",
+                column: "AuthorId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -307,6 +430,12 @@ namespace Eye_Care.api.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_DiagnosisResults_FundusImageId",
+                table: "DiagnosisResults",
+                column: "FundusImageId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_diseases_Code",
                 table: "diseases",
                 column: "Code",
@@ -317,6 +446,16 @@ namespace Eye_Care.api.Migrations
                 table: "diseases",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FundusImages_PatientHistoryId",
+                table: "FundusImages",
+                column: "PatientHistoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PatientHistories_PatientId",
+                table: "PatientHistories",
+                column: "PatientId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_resultDiseases_DiseaseId",
@@ -344,6 +483,9 @@ namespace Eye_Care.api.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "Articles");
+
+            migrationBuilder.DropTable(
                 name: "AspNetRoleClaims");
 
             migrationBuilder.DropTable(
@@ -359,7 +501,13 @@ namespace Eye_Care.api.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "DiagnosisResults");
+
+            migrationBuilder.DropTable(
                 name: "resultDiseases");
+
+            migrationBuilder.DropTable(
+                name: "SystemSettings");
 
             migrationBuilder.DropTable(
                 name: "userOTPs");
@@ -368,10 +516,16 @@ namespace Eye_Care.api.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
+                name: "FundusImages");
+
+            migrationBuilder.DropTable(
                 name: "diseases");
 
             migrationBuilder.DropTable(
                 name: "scanResults");
+
+            migrationBuilder.DropTable(
+                name: "PatientHistories");
 
             migrationBuilder.DropTable(
                 name: "Scans");

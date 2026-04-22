@@ -1,5 +1,5 @@
 using System.Text;
-
+using System.Threading.Tasks;
 using Eye_Care.api.Data;
 using Eye_Care.api.Models;
 using Eye_Care.api.Repositories;
@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Scalar;
 using Scalar.AspNetCore;
 
 namespace Eye_Care.api
@@ -22,11 +21,7 @@ namespace Eye_Care.api
     {
         public static async Task Main(string[] args)
         {
-
             var builder = WebApplication.CreateBuilder(args);
-
-
-
 
             // Configure CORS to allow requests from any origin, method, and header
             builder.Services.AddCors(options =>
@@ -41,32 +36,28 @@ namespace Eye_Care.api
                     });
             });
 
-
             // Add services to the container.
-
             builder.Services.AddControllers();
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            // Database Context
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+            );
+
             // For Identity
-     builder.Services.AddIdentity<ApplicationUser, IdentityRole>(
-          options =>
-               {
-                  options.Password.RequireNonAlphanumeric = false;
-                    //options.SignIn.RequireConfirmedEmail = true;
-                    //options.SignIn.RequireConfirmedEmail = true;
-                })
-                .AddEntityFrameworkStores<ApplicationDbContext>()
-                .AddDefaultTokenProviders();
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.Password.RequireNonAlphanumeric = false;
+                //options.SignIn.RequireConfirmedEmail = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
 
             // For Email Settings
-            // Bind the EmailSettings section from appsettings.json to the EmailSettings class
             builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
-
 
             // For JWT Authentication
             builder.Services.AddAuthentication(options =>
@@ -89,26 +80,51 @@ namespace Eye_Care.api
                 };
             });
 
-            // ── Auth & Identity services ──
+            // ==========================================
+            // Dependency Injection for application services
+            // ==========================================
             builder.Services.AddScoped<IEmailSender, EmailSender>();
             builder.Services.AddScoped<IUserOTPRepository, UserOTPRepository>();
             builder.Services.AddScoped<ITokenServises, TokenServises>();
+
+            // السطر الذي تمت إضافته لتعريف خدمة الداشبورد الخاصة بك
+            builder.Services.AddScoped<IAdminService, AdminService>();
 
             // ── Scan feature services ──
             builder.Services.AddScoped<IScanRepository, ScanRepository>();
             builder.Services.AddScoped<ScanService>();
             builder.Services.AddHttpClient<ScanService>();
 
-          
             var app = builder.Build();
 
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapOpenApi();
+                app.MapScalarApiReference(); // فريقك يستخدم Scalar بدلاً من Swagger لعرض الـ APIs
+            }
 
+            app.UseHttpsRedirection();
+
+            //apply the CORS policy
+            app.UseCors("AllowAll");
+            app.UseRouting();
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.UseStaticFiles();
+            app.MapControllers();
+
+            // ==========================================
+            // 🌟 التعديل الشامل: Seeding Roles & Default Admin
+            // ==========================================
             using (var scope = app.Services.CreateScope())
             {
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-                string[] roles = { "ADMIN", "PATIENT", "DOCTOR" };
-
+                // 1. إنشاء الأدوار الأساسية
+                var roles = new[] { "Admin", "Doctor", "PATIENT" };
                 foreach (var role in roles)
                 {
                     if (!await roleManager.RoleExistsAsync(role))
@@ -116,23 +132,34 @@ namespace Eye_Care.api
                         await roleManager.CreateAsync(new IdentityRole(role));
                     }
                 }
-            }
 
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapOpenApi();
-                app.MapScalarApiReference();
-            }
+                // 2. إنشاء المدير الافتراضي (Super Admin)
+                string adminEmail = "admin@eyecare.com";
+                string adminPassword = "SuperPassword123!";
 
-            app.UseHttpsRedirection();
-            //apply the CORS policy
-            app.UseCors("AllowAll");
-            app.UseRouting();
-            app.UseAuthentication();
-            app.UseAuthorization();
-            app.UseStaticFiles();
-            app.MapControllers();
+                // التأكد من عدم وجود المدير مسبقاً
+                var adminUser = await userManager.FindByEmailAsync(adminEmail);
+                if (adminUser == null)
+                {
+                    var newAdmin = new ApplicationUser
+                    {
+                        UserName = adminEmail,
+                        Email = adminEmail,
+                        FirstName = "Super",
+                        LastName = "Admin",
+                        Role = Eye_Care.api.Models.Enums.UserRole.Admin, // لاحظ الفاصلة هنا
+                        EmailConfirmed = true // 🌟 السطر ده اللي هيحل المشكلة جذرياً ويخلي الحساب مؤكد فوراً
+                    };
+
+                    // إنشاء المستخدم وتشفير الباسورد
+                    var result = await userManager.CreateAsync(newAdmin, adminPassword);
+                    if (result.Succeeded)
+                    {
+                        // ربط المستخدم بدور "Admin" في جداول الصلاحيات
+                        await userManager.AddToRoleAsync(newAdmin, "Admin");
+                    }
+                }
+            }
 
             app.Run();
         }
