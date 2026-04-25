@@ -82,8 +82,8 @@ namespace Eye_Care.api.Controllers
         // GET /api/scan/{id}
         // Returns a specific scan result by its ID
         // ─────────────────────────────────────────────────
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(int id)
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
@@ -105,8 +105,8 @@ namespace Eye_Care.api.Controllers
         // DELETE /api/scan/{id}
         // Deletes a scan and its image file
         // ─────────────────────────────────────────────────
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(int id)
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))

@@ -5,7 +5,7 @@ namespace Eye_Care.api.DTOs.Scan
     /// </summary>
     public class ScanResponseDto
     {
-        public int ScanId { get; set; }
+        public Guid ScanId { get; set; }
         public string ImagePath { get; set; } = string.Empty;
         public string Result { get; set; } = string.Empty;
         public decimal Confidence { get; set; }
