@@ -93,7 +93,11 @@ namespace Eye_Care.api
             // ── Scan feature services ──
             builder.Services.AddScoped<IScanRepository, ScanRepository>();
             builder.Services.AddScoped<ScanService>();
-            builder.Services.AddHttpClient<ScanService>();
+            builder.Services.AddHttpClient<ScanService>(client =>
+            {
+                // زيادة وقت الانتظار لـ 4 دقائق (240 ثانية) عشان الموديلات التقيلة تلحق تخلص
+                client.Timeout = TimeSpan.FromMinutes(10);
+            });
 
             var app = builder.Build();
 
@@ -147,8 +151,12 @@ namespace Eye_Care.api
                         Email = adminEmail,
                         FirstName = "Super",
                         LastName = "Admin",
-                        Role = Eye_Care.api.Models.Enums.UserRole.Admin, // لاحظ الفاصلة هنا
-                        EmailConfirmed = true // 🌟 السطر ده اللي هيحل المشكلة جذرياً ويخلي الحساب مؤكد فوراً
+                        Role = Eye_Care.api.Models.Enums.UserRole.Admin, 
+                        EmailConfirmed = true,
+                        gender = "Male", 
+                        Address = "Main Office",
+                        CreatedAt = DateTime.Now
+
                     };
 
                     // إنشاء المستخدم وتشفير الباسورد

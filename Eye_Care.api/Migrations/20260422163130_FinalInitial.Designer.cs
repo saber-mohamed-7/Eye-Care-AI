@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Eye_Care.api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260322155034_initial")]
-    partial class initial
+    [Migration("20260422163130_FinalInitial")]
+    partial class FinalInitial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -37,9 +37,15 @@ namespace Eye_Care.api.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<DateTime>("BirthDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -52,6 +58,9 @@ namespace Eye_Care.api.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -84,6 +93,9 @@ namespace Eye_Care.api.Migrations
                     b.Property<string>("ProfilImage")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -93,6 +105,11 @@ namespace Eye_Care.api.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("gender")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("refreshToken")
                         .HasColumnType("nvarchar(max)");
@@ -111,6 +128,84 @@ namespace Eye_Care.api.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.Article", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("Articles");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.DiagnosisResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("AMDProbability")
+                        .HasColumnType("float");
+
+                    b.Property<double>("DRProbability")
+                        .HasColumnType("float");
+
+                    b.Property<Guid>("FundusImageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("GlaucomaProbability")
+                        .HasColumnType("float");
+
+                    b.Property<bool>("IsSuccessful")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OverallSeverity")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PdfUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReportText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FundusImageId")
+                        .IsUnique();
+
+                    b.ToTable("DiagnosisResults");
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.Disease", b =>
@@ -145,6 +240,77 @@ namespace Eye_Care.api.Migrations
                         .IsUnique();
 
                     b.ToTable("diseases");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.FundusImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EyeSide")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("PatientHistoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientHistoryId");
+
+                    b.ToTable("FundusImages");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.PatientHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Age")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DiabetesDuration")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EyeSide")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("FamilyHistory")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Hypertension")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Symptoms")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("PatientHistories");
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.ResultDisease", b =>
@@ -213,6 +379,31 @@ namespace Eye_Care.api.Migrations
                         .IsUnique();
 
                     b.ToTable("scanResults");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.SystemSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemSettings");
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.UserOTP", b =>
@@ -377,6 +568,49 @@ namespace Eye_Care.api.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Eye_Care.api.Models.Article", b =>
+                {
+                    b.HasOne("Eye_Care.api.Models.ApplicationUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.DiagnosisResult", b =>
+                {
+                    b.HasOne("Eye_Care.api.Models.FundusImage", "FundusImage")
+                        .WithOne("DiagnosisResult")
+                        .HasForeignKey("Eye_Care.api.Models.DiagnosisResult", "FundusImageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FundusImage");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.FundusImage", b =>
+                {
+                    b.HasOne("Eye_Care.api.Models.PatientHistory", "PatientHistory")
+                        .WithMany("FundusImages")
+                        .HasForeignKey("PatientHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PatientHistory");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.PatientHistory", b =>
+                {
+                    b.HasOne("Eye_Care.api.Models.ApplicationUser", "Patient")
+                        .WithMany("PatientHistories")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("Eye_Care.api.Models.ResultDisease", b =>
                 {
                     b.HasOne("Eye_Care.api.Models.Disease", "disease")
@@ -482,6 +716,8 @@ namespace Eye_Care.api.Migrations
 
             modelBuilder.Entity("Eye_Care.api.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("PatientHistories");
+
                     b.Navigation("Scans");
 
                     b.Navigation("userOTPs");
@@ -490,6 +726,17 @@ namespace Eye_Care.api.Migrations
             modelBuilder.Entity("Eye_Care.api.Models.Disease", b =>
                 {
                     b.Navigation("resultDiseases");
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.FundusImage", b =>
+                {
+                    b.Navigation("DiagnosisResult")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Eye_Care.api.Models.PatientHistory", b =>
+                {
+                    b.Navigation("FundusImages");
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.Scan", b =>

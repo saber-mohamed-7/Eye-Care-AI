@@ -84,10 +84,11 @@ namespace Eye_Care.api.Services
                 foreach (var prediction in aiResult.Predictions)
                 {
                     // Find the disease in the database by name (or code)
-                    var disease = await _context.diseases
-                        .FirstOrDefaultAsync(d => d.Name == prediction.DiseaseName
-                                               || d.Code == prediction.DiseaseName);
+                    var diseaseNameFromAi = prediction.DiseaseName.Trim().ToLower();
 
+                    var disease = await _context.diseases
+                        .FirstOrDefaultAsync(d => d.Name.ToLower() == diseaseNameFromAi
+                                               || d.Code.ToLower() == diseaseNameFromAi);
                     if (disease != null)
                     {
                         // Save the prediction result
