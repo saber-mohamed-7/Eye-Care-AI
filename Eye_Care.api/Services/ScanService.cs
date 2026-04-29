@@ -20,7 +20,6 @@ namespace Eye_Care.api.Services
 
     public class ScanService
     {
-        private readonly IScanRepository _scanRepo;
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly HttpClient _httpClient;
@@ -28,14 +27,12 @@ namespace Eye_Care.api.Services
         private readonly ILogger<ScanService> _logger;
 
         public ScanService(
-            IScanRepository scanRepo,
             ApplicationDbContext context,
             IWebHostEnvironment env,
             HttpClient httpClient,
             IConfiguration config,
             ILogger<ScanService> logger)
         {
-            _scanRepo = scanRepo;
             _context = context;
             _env = env;
             _httpClient = httpClient;
@@ -52,43 +49,57 @@ namespace Eye_Care.api.Services
             ValidateImage(imageFile);
 
             // Step 2: Save the image to wwwroot/images
+            // يتم حفظ الصورة هنا مادياً على السيرفر لكي يكون لها مسار (Path) يمكن حفظه في الداتابيز.
             var imagePath = await SaveImageAsync(imageFile);
 
             // Step 3: Call the AI model to get prediction
             var aiResult = await CallAiModelAsync(imagePath);
 
-            // Step 4: Save the Scan record in the database
-            var scan = new Scan
+            // Step 4: Ensure PatientHistory exists for the user
+            var patientHistory = await _context.PatientHistories
+                .FirstOrDefaultAsync(p => p.PatientId == userId);
+                
+            if (patientHistory == null)
             {
+                patientHistory = new PatientHistory { PatientId = userId };
+                _context.PatientHistories.Add(patientHistory);
+                await _context.SaveChangesAsync();
+            }
+
+            // Step 5: Save the image path ONLY in FundusImages table
+            // كما طلبت.. يتم حفظ المسار فقط في جدول الـ FundusImages بدون بيانات الصورة كنص
+            var fundusImage = new FundusImage
+            {
+                Id = Guid.NewGuid(),
                 ImageUrl = imagePath,
-                UserId = userId,
-                CreatedAt = DateTime.UtcNow
+                EyeSide = "Unknown",
+                FileSize = imageFile.Length,
+                UploadedAt = DateTime.UtcNow,
+                PatientHistoryId = patientHistory.Id
             };
-
-            await _scanRepo.CreateAsync(scan);
-            await _scanRepo.CommitAsync();
-
-            // Step 5: Create a ScanResult linked to this Scan
-            var scanResult = new ScanResult
-            {
-                ScanId = scan.Id,
-                CreateAt = DateTime.UtcNow
-            };
-
-            _context.scanResults.Add(scanResult);
+            
+            _context.FundusImages.Add(fundusImage);
             await _context.SaveChangesAsync();
 
-            // Step 6: If AI returned predictions, save them in ResultDisease table
+            // Step 6: Save the AI results in DiagnosisResult table
+            var diagnosisResult = new DiagnosisResult
+            {
+                FundusImageId = fundusImage.Id,
+                Timestamp = DateTime.UtcNow,
+                Status = aiResult.IsSuccess ? "Completed" : "AI Unavailable",
+                IsSuccessful = aiResult.IsSuccess,
+                ReportText = aiResult.IsSuccess ? "AI scan completed successfully." : "AI scan failed."
+            };
+
             if (aiResult.IsSuccess && aiResult.Predictions.Count > 0)
             {
                 foreach (var prediction in aiResult.Predictions)
                 {
                     // Find the disease in the database by name (or code)
-                    var diseaseNameFromAi = prediction.DiseaseName.Trim().ToLower();
-
                     var disease = await _context.diseases
-                        .FirstOrDefaultAsync(d => d.Name.ToLower() == diseaseNameFromAi
-                                               || d.Code.ToLower() == diseaseNameFromAi);
+                        .FirstOrDefaultAsync(d => d.Name == prediction.DiseaseName
+                                               || d.Code == prediction.DiseaseName);
+
                     if (disease != null)
                     {
                         // Save the prediction result
@@ -109,22 +120,19 @@ namespace Eye_Care.api.Services
                     }
                 }
 
-                await _context.SaveChangesAsync();
-            }
+            _context.DiagnosisResults.Add(diagnosisResult);
+            await _context.SaveChangesAsync();
 
-            // Step 7: Build the response
-            var topPrediction = aiResult.Predictions
-                .OrderByDescending(p => p.Confidence)
-                .FirstOrDefault();
+            var topPredResult = aiResult.Predictions.OrderByDescending(p => p.Confidence).FirstOrDefault();
 
             return new ScanResponseDto
             {
-                ScanId = scan.Id,
+                ScanId = fundusImage.Id,
                 ImagePath = imagePath,
-                Result = topPrediction?.DiseaseName ?? "Unknown",
-                Confidence = topPrediction?.Confidence ?? 0,
-                CreatedAt = scan.CreatedAt,
-                Status = aiResult.IsSuccess ? "Completed" : "AI Unavailable",
+                Result = topPredResult?.DiseaseName ?? "Unknown",
+                Confidence = topPredResult?.Confidence ?? 0,
+                CreatedAt = fundusImage.UploadedAt,
+                Status = diagnosisResult.Status,
                 AllPredictions = aiResult.Predictions.Select(p => new PredictionDto
                 {
                     DiseaseName = p.DiseaseName,
@@ -138,49 +146,57 @@ namespace Eye_Care.api.Services
         // ─────────────────────────────────────────────────────
         public async Task<List<ScanResponseDto>> GetUserScansAsync(string userId)
         {
-            var scans = await _scanRepo.GetUserScansAsync(userId);
-            return scans.Select(s => MapScanToDto(s)).ToList();
+            var images = await _context.FundusImages
+                .Include(f => f.DiagnosisResult)
+                .Where(f => f.PatientHistory.PatientId == userId)
+                .OrderByDescending(f => f.UploadedAt)
+                .AsNoTracking()
+                .ToListAsync();
+
+            return images.Select(f => MapToDto(f)).ToList();
         }
 
         // ─────────────────────────────────────────────────────
         // Get a single scan by its ID (must belong to the user)
         // ─────────────────────────────────────────────────────
-        public async Task<ScanResponseDto?> GetScanByIdAsync(int scanId, string userId)
+        public async Task<ScanResponseDto?> GetScanByIdAsync(Guid scanId, string userId)
         {
-            var scan = await _context.Scans
-                .Include(s => s.scanResult)
-                    .ThenInclude(sr => sr.resultDiseases)
-                        .ThenInclude(rd => rd.disease)
+            var image = await _context.FundusImages
+                .Include(f => f.DiagnosisResult)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Id == scanId && s.UserId == userId);
+                .FirstOrDefaultAsync(f => f.Id == scanId && f.PatientHistory.PatientId == userId);
 
-            if (scan == null) return null;
-            return MapScanToDto(scan);
+            if (image == null) return null;
+            return MapToDto(image);
         }
 
         // ─────────────────────────────────────────────────────
         // Delete a scan by its ID (must belong to the user)
         // ─────────────────────────────────────────────────────
-        public async Task<bool> DeleteScanAsync(int scanId, string userId)
+        public async Task<bool> DeleteScanAsync(Guid scanId, string userId)
         {
-            var scan = await _context.Scans
-                .FirstOrDefaultAsync(s => s.Id == scanId && s.UserId == userId);
+            var image = await _context.FundusImages
+                .Include(f => f.DiagnosisResult)
+                .FirstOrDefaultAsync(f => f.Id == scanId && f.PatientHistory.PatientId == userId);
 
-            if (scan == null) return false;
+            if (image == null) return false;
 
             // Delete the image file from disk
             try
             {
-                var fullPath = Path.Combine(_env.WebRootPath, scan.ImageUrl.TrimStart('/'));
+                var fullPath = Path.Combine(_env.WebRootPath, image.ImageUrl.TrimStart('/'));
                 if (System.IO.File.Exists(fullPath))
                     System.IO.File.Delete(fullPath);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Could not delete image file: {Path}", scan.ImageUrl);
+                _logger.LogWarning(ex, "Could not delete image file: {Path}", image.ImageUrl);
             }
 
-            _context.Scans.Remove(scan);
+            if (image.DiagnosisResult != null)
+                _context.DiagnosisResults.Remove(image.DiagnosisResult);
+
+            _context.FundusImages.Remove(image);
             await _context.SaveChangesAsync();
             return true;
         }
@@ -189,28 +205,31 @@ namespace Eye_Care.api.Services
         //  PRIVATE HELPER METHODS
         // =============================================================
 
-        // ── Map a Scan entity to the response DTO ────────────
-        private static ScanResponseDto MapScanToDto(Scan scan)
+        // ── Map a FundusImage entity to the response DTO ────────────
+        private static ScanResponseDto MapToDto(FundusImage image)
         {
-            var results = scan.scanResult?.resultDiseases?
-                .OrderByDescending(rd => rd.ConfidencePercentage)
-                .ToList();
+            var predictions = new List<PredictionDto>();
+            if (image.DiagnosisResult != null)
+            {
+                if (image.DiagnosisResult.DRProbability > 0)
+                    predictions.Add(new PredictionDto { DiseaseName = "Diabetic Retinopathy", Confidence = (decimal)image.DiagnosisResult.DRProbability });
+                if (image.DiagnosisResult.GlaucomaProbability > 0)
+                    predictions.Add(new PredictionDto { DiseaseName = "Glaucoma", Confidence = (decimal)image.DiagnosisResult.GlaucomaProbability });
+                if (image.DiagnosisResult.AMDProbability > 0)
+                    predictions.Add(new PredictionDto { DiseaseName = "AMD", Confidence = (decimal)image.DiagnosisResult.AMDProbability });
+            }
 
-            var topResult = results?.FirstOrDefault();
+            var topPred = predictions.OrderByDescending(p => p.Confidence).FirstOrDefault();
 
             return new ScanResponseDto
             {
-                ScanId = scan.Id,
-                ImagePath = scan.ImageUrl,
-                Result = topResult?.disease?.Name ?? "Pending",
-                Confidence = topResult?.ConfidencePercentage ?? 0,
-                CreatedAt = scan.CreatedAt,
-                Status = scan.scanResult != null ? "Completed" : "Pending",
-                AllPredictions = results?.Select(rd => new PredictionDto
-                {
-                    DiseaseName = rd.disease?.Name ?? "Unknown",
-                    Confidence = rd.ConfidencePercentage
-                }).ToList() ?? new List<PredictionDto>()
+                ScanId = image.Id,
+                ImagePath = image.ImageUrl,
+                Result = image.DiagnosisResult?.OverallSeverity ?? (topPred?.DiseaseName ?? "Pending"),
+                Confidence = topPred?.Confidence ?? 0m,
+                CreatedAt = image.UploadedAt,
+                Status = image.DiagnosisResult?.Status ?? "Pending",
+                AllPredictions = predictions
             };
         }
 

@@ -99,6 +99,10 @@ namespace Eye_Care.api
                 client.Timeout = TimeSpan.FromMinutes(10);
             });
 
+            // ── Simple AI Integration Service ──
+            builder.Services.AddScoped<SimpleScanService>();
+            builder.Services.AddHttpClient<SimpleScanService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -126,6 +130,17 @@ namespace Eye_Care.api
             {
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
                 var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                // Fix missing AuthorId column resulting from migrations sync issues
+                try 
+                {
+                    dbContext.Database.ExecuteSqlRaw("ALTER TABLE Articles ADD AuthorId nvarchar(450) NULL;");
+                } 
+                catch 
+                { 
+                    // Ignore if column already exists
+                }
 
                 // 1. إنشاء الأدوار الأساسية
                 var roles = new[] { "Admin", "Doctor", "PATIENT" };
@@ -151,12 +166,8 @@ namespace Eye_Care.api
                         Email = adminEmail,
                         FirstName = "Super",
                         LastName = "Admin",
-                        Role = Eye_Care.api.Models.Enums.UserRole.Admin, 
-                        EmailConfirmed = true,
-                        gender = "Male", 
-                        Address = "Main Office",
-                        CreatedAt = DateTime.Now
-
+                        Role = Eye_Care.api.Models.Enums.UserRole.Admin, // لاحظ الفاصلة هنا
+                        EmailConfirmed = true // 🌟 السطر ده اللي هيحل المشكلة جذرياً ويخلي الحساب مؤكد فوراً
                     };
 
                     // إنشاء المستخدم وتشفير الباسورد
