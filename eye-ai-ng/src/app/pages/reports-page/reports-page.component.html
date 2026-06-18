@@ -1,0 +1,139 @@
+<section class="reports-page">
+
+  <div class="page-hdr">
+    <div class="ph-left">
+      <h1>Medical Reports</h1>
+      <p>Full history of your eye disease detection scans</p>
+    </div>
+    <div class="ph-right">
+      <button class="btn" (click)="exportAllPdf()">
+        <i class="bi bi-download" style="font-size:14px"></i>
+        Export PDF
+      </button>
+      <button class="btn" (click)="exportCsv()">
+        <i class="bi bi-file-earmark-spreadsheet" style="font-size:14px"></i>
+        Export CSV
+      </button>
+      <button class="btn btn-p" routerLink="/upload">
+        <i class="bi bi-plus-lg" style="font-size:14px"></i>
+        New Scan
+      </button>
+    </div>
+  </div>
+
+  <div class="sum-row">
+    <div class="sc">
+      <div class="sc-lbl">Total Reports</div>
+      <div class="sc-val">{{ data.length }}</div>
+      <div class="sc-sub" style="color:var(--muted)">All time</div>
+    </div>
+    <div class="sc">
+      <div class="sc-lbl">Diseases Detected</div>
+      <div class="sc-val" style="color:var(--danger)">{{ diseasesDetected }}</div>
+      <div class="sc-sub" style="color:var(--danger)">Requires attention</div>
+    </div>
+    <div class="sc">
+      <div class="sc-lbl">Avg. Confidence</div>
+      <div class="sc-val">{{ avgConfidence }}%</div>
+      <div class="sc-sub" style="color:var(--success)">High accuracy</div>
+    </div>
+    <div class="sc">
+      <div class="sc-lbl">Last Scan</div>
+      <div class="sc-val" style="font-size:18px">Mar 2026</div>
+      <div class="sc-sub" style="color:var(--muted)">14 days ago</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <div class="srch">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search disease, date, doctor..." [(ngModel)]="searchQuery" (input)="filterTable()">
+      </div>
+      <select class="fsel" [(ngModel)]="filterDisease" (change)="filterTable()">
+        <option value="">All diseases</option>
+        <option>Glaucoma</option>
+        <option>Retinopathy</option>
+        <option>Cataracts</option>
+        <option>Normal</option>
+      </select>
+      <select class="fsel" [(ngModel)]="filterSeverity" (change)="filterTable()">
+        <option value="">All severity</option>
+        <option>High</option>
+        <option>Medium</option>
+        <option>Low</option>
+      </select>
+      <select class="fsel" [(ngModel)]="sortBy" (change)="filterTable()">
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="conf-desc">Highest confidence</option>
+        <option value="conf-asc">Lowest confidence</option>
+      </select>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Scan</th>
+            <th>Date</th>
+            <th>Disease</th>
+            <th>Severity</th>
+            <th>Confidence</th>
+            <th>Doctor</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (filteredRows.length === 0) {
+            <tr><td colspan="7" class="empty">No reports match your filters</td></tr>
+          }
+          @for (r of filteredRows; track r.id) {
+            <tr>
+              <td>
+                <div class="scan-cell">
+                  <div class="scan-ico" [style.background]="r.color + '18'">
+                    <i class="bi bi-eye" [style.color]="r.color" style="font-size:15px"></i>
+                  </div>
+                  <div>
+                    <div class="scan-id">{{ r.id }}</div>
+                    <div class="scan-sub">Eye scan</div>
+                  </div>
+                </div>
+              </td>
+              <td style="color:var(--muted);white-space:nowrap">{{ r.date }}</td>
+              <td><div class="dis-name">{{ r.disease }}</div><div class="dis-type">{{ r.type }}</div></td>
+              <td><span class="badge" [ngClass]="sevBadgeClass(r.severity)">{{ r.severity }}</span></td>
+              <td>
+                <div class="conf-wrap">
+                  <div class="conf-bar">
+                    <div class="conf-fill" [style.width.%]="r.conf" [style.background]="confColor(r.conf)"></div>
+                  </div>
+                  <span class="conf-val" [style.color]="confColor(r.conf)">{{ r.conf }}%</span>
+                </div>
+              </td>
+              <td style="color:var(--muted);white-space:nowrap;font-size:13px">{{ r.doctor }}</td>
+              <td>
+                <div class="act-cell">
+                  <button class="act-btn primary" (click)="viewReport(r.id)">View</button>
+                  <button class="act-btn" (click)="downloadPdf(r.id)">PDF</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tbl-foot">
+      <span class="foot-info">Showing {{ filteredRows.length }} of {{ data.length }} reports</span>
+      <div class="pg">
+        <div class="pg-btn">‹</div>
+        <div class="pg-btn active">1</div>
+        <div class="pg-btn">2</div>
+        <div class="pg-btn">›</div>
+      </div>
+    </div>
+  </div>
+
+</section>

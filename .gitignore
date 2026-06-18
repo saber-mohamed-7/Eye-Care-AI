@@ -1,0 +1,10 @@
+node_modules/
+bin/
+obj/
+ai/venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.git/
+.vscode/

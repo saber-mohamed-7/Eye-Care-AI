@@ -1,0 +1,136 @@
+<section class="results-page">
+
+  <div class="topbar">
+    <div class="breadcrumb">
+      <a routerLink="/dashboard">Dashboard</a>
+      <span class="sep">›</span>
+      <strong>{{scanId}} — AI Results</strong>
+    </div>
+    <div class="tb-acts">
+      <button class="btn" (click)="downloadPdf()">
+        <i class="bi bi-download" style="font-size:13px"></i>
+        Download PDF
+      </button>
+      <button class="btn" (click)="shareWithDoctor()">
+        <i class="bi bi-share" style="font-size:13px"></i>
+        Share with Doctor
+      </button>
+      <button class="btn btn-p" (click)="goToDashboard()">
+        ← Back to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="col-left">
+      <div class="sec-lbl">Uploaded scan</div>
+   <div class="eye-preview" style="position: relative; width: 100%; height: 320px; overflow: hidden; background: #000; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid #1e293b;">
+        
+        <!-- 1. عرض الخريطة الحرارية تملأ المساحة بالكامل -->
+        @if (scan?.heatmapBase64) {
+          <img [src]="scan.heatmapBase64" 
+               alt="AI Heatmap Analysis" 
+               style="width: 100%; height: 100%; object-fit: cover; z-index: 2;" />
+        } @else {
+          <!-- 2. الـ Fallback في حالة عدم وجود صورة -->
+          <svg width="130" height="130" viewBox="0 0 120 120" style="z-index: 1;">
+            <circle cx="60" cy="60" r="54" fill="#dde5f4" opacity=".4"/>
+            <circle cx="60" cy="60" r="26" fill="#185fa5"/>
+            <circle cx="60" cy="60" r="13" fill="#030c1a"/>
+          </svg>
+        }
+        
+        <!-- التسمية (ID والتاريخ) فوق الصورة في زاوية -->
+        <div class="scan-label" style="z-index: 4; position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 6px; font-size: 11px;">
+          {{scanDate}} · {{scanId}}
+        </div>
+      </div>
+      <div class="img-meta">
+        <div class="im"><div class="im-lbl">Patient</div><div class="im-val">{{patientName}}</div></div>
+        <div class="im"><div class="im-lbl">Scan ID</div><div class="im-val">{{scanId}}</div></div>
+        <div class="im"><div class="im-lbl">Risk</div><div class="im-val" [style.color]="riskColor">{{scanRisk | uppercase}}</div></div>
+      </div>
+
+      <div class="act-row">
+        <button class="act-btn" (click)="uploadAnother()">
+          <i class="bi bi-arrow-counterclockwise" style="font-size:12px"></i>
+          New scan
+        </button>
+        <button class="act-btn" (click)="downloadPdf()">
+          <i class="bi bi-file-earmark-pdf" style="font-size:12px"></i>
+          Export PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="sec-lbl">AI diagnosis</div>
+
+      <div class="verdict">
+        <div class="v-ico">
+          @if (scanRisk === 'high') {
+            <i class="bi bi-eye" style="font-size:22px;color:var(--danger)"></i>
+          } @else if (scanRisk === 'medium') {
+            <i class="bi bi-exclamation-triangle-fill" style="font-size:22px;color:#ba7517"></i>
+          } @else {
+            <i class="bi bi-check-circle-fill" style="font-size:22px;color:var(--success)"></i>
+          }
+        </div>
+        <div>
+          <div class="v-title">{{scanResult}}</div>
+          <div class="v-sub">Primary finding · {{scanConfidence}}% confidence · Scan {{scanId}} · {{scanDate}}</div>
+        </div>
+      </div>
+
+      <div class="det-list">
+        <div class="det" [class]="riskClass">
+          <div class="det-top">
+            <div class="det-name">
+              @if (scanRisk === 'high') {
+                <i class="bi bi-exclamation-circle-fill" style="color:var(--danger)"></i>
+              } @else if (scanRisk === 'medium') {
+                <i class="bi bi-exclamation-triangle-fill" style="color:#ba7517"></i>
+              } @else {
+                <i class="bi bi-check-circle-fill" style="color:var(--success)"></i>
+              }
+              {{scanResult}}
+            </div>
+            <span class="det-badge" [class]="badgeClass">{{scanConfidence}}%</span>
+          </div>
+          <div class="det-bar"><div class="det-fill" [style.width]="scanConfidence + '%'" [style.background]="riskColor"></div></div>
+          <div class="det-note">AI confidence: {{scanConfidence}}% · Risk level: {{scanRisk | uppercase}}</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-lbl">Recommendations</div>
+
+      <div class="reco-list">
+        @for (rec of recommendations; track rec.title) {
+          <div class="reco">
+            <div class="reco-ico" [style.background]="scanRisk === 'high' ? 'var(--danger-bg)' : scanRisk === 'medium' ? 'var(--warn-bg)' : 'var(--success-bg)'">
+              @if (scanRisk === 'high') {
+                <i class="bi bi-heart-pulse-fill" style="color:var(--danger)"></i>
+              } @else if (scanRisk === 'medium') {
+                <i class="bi bi-exclamation-triangle-fill" style="color:var(--warn)"></i>
+              } @else {
+                <i class="bi bi-check-circle-fill" style="color:var(--success)"></i>
+              }
+            </div>
+            <div>
+              <div class="reco-title">{{rec.title}}</div>
+              <div class="reco-sub">{{rec.desc}}</div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="divider"></div>
+      <div class="disclaimer">
+        <i class="bi bi-exclamation-triangle" style="color:var(--warn)"></i> This AI analysis is for informational purposes only and does not constitute a medical diagnosis.
+        Always consult a licensed ophthalmologist before making any healthcare decisions.
+      </div>
+    </div>
+  </div>
+
+</section>

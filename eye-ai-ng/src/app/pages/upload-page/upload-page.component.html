@@ -1,0 +1,113 @@
+<!-- Upload Scan Page -->
+<div class="topbar">
+  <div class="breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span class="sep">›</span>
+    <strong>Upload new scan</strong>
+  </div>
+  <button class="how-btn">
+    <i class="bi bi-info-circle" style="font-size:13px"></i>
+    How it works
+  </button>
+</div>
+
+<div class="panel-wrap">
+
+  <div class="col-left">
+    <div>
+      <div class="sec-lbl">Upload retinal image</div>
+
+      <div class="dropzone"
+        [class.over]="isDzOver"
+        [class.loaded]="isDzLoaded"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()"
+        (drop)="onDrop($event)"
+        (click)="fi.click()">
+        <input #fi type="file" accept="image/*,.dcm" style="display:none" (change)="onSelect($event)">
+        <div class="dz-ico">
+          <i class="bi bi-cloud-arrow-up" style="font-size:36px"></i>
+        </div>
+        <div class="dz-title">{{ isDzLoaded ? 'Image loaded' : 'Drag & drop your image here' }}</div>
+        <p class="dz-sub">{{ isDzLoaded ? 'Click to replace with a different file' : 'Retinal fundus photos, OCT scans, and DICOM files accepted' }}</p>
+        <div class="dz-btns">
+          <button class="btn-sel" (click)="$event.stopPropagation(); fi.click()">Browse files</button>
+          <button class="btn-cam" (click)="$event.stopPropagation()">Use camera</button>
+        </div>
+        <p class="dz-fmt">JPG · PNG · TIFF · DICOM &nbsp;·&nbsp; Max 10 MB</p>
+      </div>
+
+      @if (filePreviewVisible) {
+        <div class="file-preview show" style="margin-top:12px">
+          <div class="fp-ico">
+            <i class="bi bi-image" style="font-size:18px"></i>
+          </div>
+          <div>
+            <div class="fp-name">{{ fileName }}</div>
+            <div class="fp-meta">{{ fileMeta }}</div>
+          </div>
+          <button class="fp-remove" (click)="removeFile()" title="Remove file">
+            <i class="bi bi-x-lg" style="font-size:14px"></i>
+          </button>
+        </div>
+      }
+    </div>
+
+    <button class="btn-analyze" [class.running]="isRunning" [disabled]="analyzeDisabled" (click)="runAnalysis()">
+      <i class="bi bi-search" style="font-size:15px"></i>
+      <span>{{ analyzeTxt }}</span>
+    </button>
+
+    <div class="privacy">
+      <i class="bi bi-shield-check" style="font-size:18px"></i>
+      <p>Images are encrypted end-to-end with AES-256 and permanently deleted after analysis. Your medical data is never stored or shared with third parties.</p>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-chip"><div class="val">&lt;5s</div><div class="lbl">Analysis time</div></div>
+      <div class="stat-chip"><div class="val">95%</div><div class="lbl">AI accuracy</div></div>
+      <div class="stat-chip"><div class="val">256-bit</div><div class="lbl">Encryption</div></div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div>
+      <div class="sec-lbl">Image guidelines</div>
+      <div class="gl-list">
+        <div class="gl ok">
+          <div class="gl-ico"><i class="bi bi-check-lg" style="font-size:16px"></i></div>
+          <div><div class="gl-title">High resolution</div><div class="gl-sub">Minimum 800×800 px. Higher resolution improves confidence scores significantly.</div></div>
+        </div>
+        <div class="gl ok">
+          <div class="gl-ico"><i class="bi bi-check-lg" style="font-size:16px"></i></div>
+          <div><div class="gl-title">Centered retina</div><div class="gl-sub">Optic disc and macula should be clearly visible and centered in frame.</div></div>
+        </div>
+        <div class="gl ok">
+          <div class="gl-ico"><i class="bi bi-check-lg" style="font-size:16px"></i></div>
+          <div><div class="gl-title">Even lighting</div><div class="gl-sub">No overexposed or dark regions that could obscure blood vessels.</div></div>
+        </div>
+        <div class="gl warn">
+          <div class="gl-ico"><i class="bi bi-exclamation-triangle" style="font-size:16px"></i></div>
+          <div><div class="gl-title">Avoid screen photos</div><div class="gl-sub">Export the original file directly from the fundus camera — don't photograph a screen.</div></div>
+        </div>
+        <div class="gl bad">
+          <div class="gl-ico"><i class="bi bi-x-lg" style="font-size:16px"></i></div>
+          <div><div class="gl-title">No blurry images</div><div class="gl-sub">Motion blur or out-of-focus images give unreliable results and very low confidence.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-panel">
+      <div class="sec-lbl">Detectable conditions</div>
+      <div class="tags">
+        <span class="tag">Diabetic Retinopathy</span>
+        <span class="tag">Glaucoma</span>
+        <span class="tag">Cataracts</span>
+        <span class="tag">Macular Degeneration</span>
+        <span class="tag">Retinal Detachment</span>
+        <span class="tag">Hypertensive Retinopathy</span>
+      </div>
+    </div>
+  </div>
+
+</div>

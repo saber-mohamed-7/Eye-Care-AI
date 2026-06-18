@@ -1,0 +1,24 @@
+<nav class="navbar" [style.boxShadow]="navShadow ? '0 4px 28px rgba(26,95,255,.1)' : ''">
+  <div class="con">
+    <div class="nav-inner">
+      <a class="nav-brand" routerLink="/">
+        <div class="nav-logo">
+          <i class="bi bi-eye" style="font-size:18px;color:white"></i>
+        </div>
+        EyeCare AI
+      </a>
+      <div class="nav-links" [class.mob-open]="mobileMenuOpen">
+        <a class="nav-link" routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{exact: true}">Home</a>
+        <a class="nav-link" routerLink="/about" routerLinkActive="on">About</a>
+        <a class="nav-link" routerLink="/services" routerLinkActive="on">Services</a>
+        <a class="nav-link" routerLink="/contact" routerLinkActive="on">Contact</a>
+      </div>
+      <div class="nav-acts">
+        <button class="th-btn" (click)="toggleTheme()"><i class="bi" [class.bi-brightness-high]="isDark" [class.bi-moon]="!isDark"></i></button>
+        <a class="btn-ghost" routerLink="/login">Login</a>
+        <a class="btn-cta" routerLink="/register">Get Started</a>
+        <button class="mob-menu" type="button" (click)="toggleMob()"><i class="bi bi-list"></i></button>
+      </div>
+    </div>
+  </div>
+</nav>

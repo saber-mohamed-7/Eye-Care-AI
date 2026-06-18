@@ -1,0 +1,11 @@
+هتنزل المموديلات وتحطهم في فولدر المشروع مباشرة جنب صفحات البايثون بتاع كود ال AI 
+
+
+Swin transformer V2
+https://drive.google.com/file/d/156fALZXiaHoVDYqX-S-xDDXDqmm5JlIw/view?usp=sharing
+
+convnext V2
+https://drive.google.com/file/d/1M-lGliHBSnkLnpsVfNYBLxCfVCX_l3e3/view?usp=sharing
+
+Maxvit 
+https://drive.google.com/file/d/1wlw3XNEtWQTiyzUY6Y1-Yr_1RO0ndxQA/view?usp=sharing 

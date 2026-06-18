@@ -1,0 +1,333 @@
+<section class="register-page">
+  <div class="card">
+    <a routerLink="/" class="back-btn">
+      <span>←</span> Back to Home
+    </a>
+    <div class="logo">
+      <div class="logo-ico">
+        <i class="bi bi-eye" style="font-size:18px;color:white"></i>
+      </div>
+      <span class="logo-name">EyeCare AI</span>
+    </div>
+
+    <h2>Create your account</h2>
+    <p class="sub">3 quick steps to get started</p>
+
+    <!-- Role selector -->
+    <div class="roles">
+      <button class="role-btn" [class.active]="currentRole === 'patient'" (click)="setRole('patient')">
+        <i class="bi bi-person" style="font-size:18px"></i>
+        User
+      </button>
+      <button class="role-btn" [class.active]="currentRole === 'doctor'" (click)="setRole('doctor')">
+        <i class="bi bi-person-badge" style="font-size:18px"></i>
+        Doctor
+      </button>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="prog-bar">
+      <div class="prog-fill" [style.width]="progWidth"></div>
+    </div>
+
+    <!-- Steps indicator -->
+    <div class="steps">
+      <div class="step" [class.active]="currentStep === 1" [class.done]="currentStep > 1">
+        <div class="step-num">{{ currentStep > 1 ? '✓' : '1' }}</div>
+        <span class="step-lbl">Account</span>
+      </div>
+      <div class="step-line" [class.done]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep === 2" [class.done]="currentStep > 2">
+        <div class="step-num">{{ currentStep > 2 ? '✓' : '2' }}</div>
+        <span class="step-lbl">{{ currentRole === 'patient' ? 'Medical' : 'Professional' }}</span>
+      </div>
+      <div class="step-line" [class.done]="currentStep > 2"></div>
+      <div class="step" [class.active]="currentStep === 3" [class.done]="currentStep > 3">
+        <div class="step-num">{{ currentStep > 3 ? '✓' : '3' }}</div>
+        <span class="step-lbl">Confirm</span>
+      </div>
+    </div>
+
+    <!-- ═══════ STEP 1: Account ═══════ -->
+    @if (currentStep === 1) {
+    <div class="pane active">
+      <div class="sec-lbl">Personal information</div>
+      <div class="row2">
+        <div class="fgrp">
+          <label>First name <span class="req">*</span></label>
+          <div class="fw">
+            <i class="bi bi-person fi"></i>
+            <input type="text" placeholder="John" [(ngModel)]="fname" (input)="clearErr('fname')"
+              [class.err]="errors['fname']">
+          </div>
+          <div class="ferr" [class.show]="errors['fname']">Required</div>
+        </div>
+        <div class="fgrp">
+          <label>Last name <span class="req">*</span></label>
+          <div class="fw">
+            <i class="bi bi-person fi"></i>
+            <input type="text" placeholder="Doe" [(ngModel)]="lname" (input)="clearErr('lname')"
+              [class.err]="errors['lname']">
+          </div>
+          <div class="ferr" [class.show]="errors['lname']">Required</div>
+        </div>
+      </div>
+
+      <div class="fgrp">
+        <label>Username <span class="req">*</span></label>
+        <div class="fw">
+          <i class="bi bi-at fi"></i>
+          <input type="text" placeholder="Choose a username" [(ngModel)]="username" (input)="clearErr('username')"
+            [class.err]="errors['username']">
+        </div>
+        <div class="ferr" [class.show]="errors['username']">Username is required</div>
+        <div class="ferr" [class.show]="usernameTaken">This username is already taken. Choose another one.</div>
+      </div>
+
+      <div class="fgrp">
+        <label>Email address <span class="req">*</span></label>
+        <div class="fw">
+          <i class="bi bi-envelope fi"></i>
+          <input type="email" placeholder="you&#64;email.com" [(ngModel)]="regEmail" (input)="clearErr('email')"
+            [class.err]="errors['email']">
+        </div>
+        <div class="ferr" [class.show]="errors['email']">Enter a valid email address</div>
+        <div class="ferr" [class.show]="emailTaken">This email is already registered. <a routerLink="/login">Sign in
+            instead →</a></div>
+      </div>
+
+      <div class="fgrp">
+        <label>Password <span class="req">*</span></label>
+        <div class="fw">
+          <i class="bi bi-lock fi"></i>
+          <input [type]="showPwd ? 'text' : 'password'" placeholder="Min. 8 characters" [(ngModel)]="pwd"
+            (input)="checkPwd()" [class.err]="errors['pwd']">
+          <button class="eye-btn" type="button" (click)="togglePwd()">
+            <i class="bi" [class.bi-eye]="!showPwd" [class.bi-eye-slash]="showPwd" style="font-size:14px"></i>
+          </button>
+        </div>
+        <div class="pw-bars">
+          @for (i of [1,2,3,4]; track i) {
+          <div class="pw-bar" [class]="'pw-bar' + (i <= pwdScore ? ' ' + pwdScoreClass : '')"></div>
+          }
+        </div>
+        <div class="pw-hint">{{ pwdHint }}</div>
+        <!-- Password requirements checklist -->
+        <div class="pwd-reqs">
+          <div class="pwd-req" [class.met]="hasMinLength"><i class="bi" [class.bi-check-circle-fill]="hasMinLength" [class.bi-circle]="!hasMinLength"></i> At least 8 characters</div>
+          <div class="pwd-req" [class.met]="hasUppercase"><i class="bi" [class.bi-check-circle-fill]="hasUppercase" [class.bi-circle]="!hasUppercase"></i> Uppercase letter (A-Z)</div>
+          <div class="pwd-req" [class.met]="hasLowercase"><i class="bi" [class.bi-check-circle-fill]="hasLowercase" [class.bi-circle]="!hasLowercase"></i> Lowercase letter (a-z)</div>
+          <div class="pwd-req" [class.met]="hasNumber"><i class="bi" [class.bi-check-circle-fill]="hasNumber" [class.bi-circle]="!hasNumber"></i> Number (0-9)</div>
+          <div class="pwd-req" [class.met]="hasSymbol"><i class="bi" [class.bi-check-circle-fill]="hasSymbol" [class.bi-circle]="!hasSymbol"></i> Special character (!&#64;#$...)</div>
+        </div>
+        <div class="ferr" [class.show]="errors['pwd']">Password must meet all requirements above</div>
+      </div>
+
+      <div class="fgrp">
+        <label>Confirm password <span class="req">*</span></label>
+        <div class="fw">
+          <i class="bi bi-lock fi"></i>
+          <input type="password" placeholder="Repeat password" [(ngModel)]="cpwd" (input)="clearErr('cpwd')"
+            [class.err]="errors['cpwd']">
+        </div>
+        <div class="ferr" [class.show]="errors['cpwd']">Passwords do not match</div>
+      </div>
+
+      <div class="fgrp">
+        <label>Phone number</label>
+        <div class="fw">
+          <i class="bi bi-telephone fi"></i>
+          <input type="tel" placeholder="+1 (555) 000-0000" [(ngModel)]="phone">
+        </div>
+      </div>
+
+      <div class="btn-area">
+        <button class="btn-next" (click)="goStep2()">Continue →</button>
+      </div>
+      <p class="foot">Already have an account? <a routerLink="/login">Sign in →</a></p>
+    </div>
+    }
+
+    <!-- ═══════ STEP 2: Patient Medical ═══════ -->
+    @if (currentStep === 2 && currentRole === 'patient') {
+    <div class="pane active">
+      <div class="sec-lbl">Medical history</div>
+      <div class="row2">
+        <div class="fgrp">
+          <label>Date of birth <span class="req">*</span></label>
+          <div class="fw">
+            <input type="date" [(ngModel)]="dob">
+          </div>
+        </div>
+        <div class="fgrp">
+          <label>Gender <span class="req">*</span></label>
+          <div class="fw">
+            <select [(ngModel)]="gender" (change)="clearErr('gender')" [class.err]="errors['gender']">
+              <option value="">Select...</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Prefer not to say</option>
+            </select>
+            <span class="sel-arr">▾</span>
+          </div>
+          <div class="ferr" [class.show]="errors['gender']">Required</div>
+        </div>
+      </div>
+
+<div class="pf-group mb-4">
+  <label class="pf-label-l" style="color: rgba(255, 255, 255, 0.6); font-size: 0.85rem; font-weight: 400; margin-bottom: 8px;">
+    <i class="bi bi-geo-alt" style="opacity: 0.7;"></i>
+    <span class="req">Address</span>
+  </label>
+  
+  <div class="pf-input-wrapper mt-1">
+    <input 
+      type="text" 
+      [(ngModel)]="address" 
+      name="address" 
+      class="pf-input-field" 
+      placeholder="Enter your street and city..."
+    >
+  </div>
+</div>
+      <div class="fgrp">
+        <label>Current eye conditions</label>
+        <div class="tags">
+          @for (cond of eyeConditions; track cond.name) {
+          <span class="tag" [class.on]="cond.selected" (click)="cond.selected = !cond.selected">{{ cond.name }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="fgrp">
+        <label>Current symptoms</label>
+        <div class="tags">
+          @for (sym of symptoms; track sym.name) {
+          <span class="tag" [class.on]="sym.selected" (click)="sym.selected = !sym.selected">{{ sym.name }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="fgrp">
+        <label>Glasses / contact lenses?</label>
+        <div class="fw">
+          <select [(ngModel)]="glasses">
+            <option>No</option>
+            <option>Glasses</option>
+            <option>Contact lenses</option>
+            <option>Both</option>
+          </select>
+          <span class="sel-arr">▾</span>
+        </div>
+      </div>
+
+      <div class="btn-area">
+        <button class="btn-back" (click)="setStep(1)">← Back</button>
+        <button class="btn-next" (click)="goStep3()">Continue →</button>
+      </div>
+    </div>
+    }
+
+    <!-- ═══════ STEP 2: Doctor Professional ═══════ -->
+    @if (currentStep === 2 && currentRole === 'doctor') {
+    <div class="pane active">
+      <div class="sec-lbl">Professional information</div>
+
+      <div class="fgrp">
+        <label>Specialty <span class="req">*</span></label>
+        <div class="fw">
+          <select [(ngModel)]="specialty" (change)="clearErr('specialty')" [class.err]="errors['specialty']">
+            <option value="">Select your specialty...</option>
+            @for (s of specialties; track s) {
+            <option>{{s}}</option>
+            }
+          </select>
+          <span class="sel-arr">▾</span>
+        </div>
+        <div class="ferr" [class.show]="errors['specialty']">Please select your specialty</div>
+      </div>
+
+      <div class="fgrp">
+        <label>Medical license number <span class="req">*</span></label>
+        <div class="fw">
+          <i class="bi bi-file-earmark-text fi"></i>
+          <input type="text" placeholder="e.g. MD-12345" [(ngModel)]="licenseNo" (input)="clearErr('license')"
+            [class.err]="errors['license']">
+        </div>
+        <div class="ferr" [class.show]="errors['license']">License number is required</div>
+      </div>
+
+      <div class="row2">
+        <div class="fgrp">
+          <label>Hospital / Clinic</label>
+          <div class="fw">
+            <i class="bi bi-hospital fi"></i>
+            <input type="text" placeholder="Hospital name" [(ngModel)]="hospital">
+          </div>
+        </div>
+        <div class="fgrp">
+          <label>Years of experience</label>
+          <div class="fw">
+            <i class="bi bi-clock fi"></i>
+            <input type="number" placeholder="e.g. 5" [(ngModel)]="experience" min="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <i class="bi bi-info-circle" style="font-size:16px;flex-shrink:0"></i>
+        <span>Your medical license will be verified by our admin team before your account is activated.</span>
+      </div>
+
+      <div class="btn-area">
+        <button class="btn-back" (click)="setStep(1)">← Back</button>
+        <button class="btn-next" (click)="goStep3()">Continue →</button>
+      </div>
+    </div>
+    }
+
+    <!-- ═══════ STEP 3: Confirm ═══════ -->
+    @if (currentStep === 3) {
+    <div class="pane active">
+      <div class="sec-lbl">Review &amp; confirm</div>
+      <div class="summary">
+        <div class="sum-row"><span class="sum-lbl">Account type</span><span class="sum-val role-tag"
+            [class.doctor-tag]="currentRole === 'doctor'">{{ currentRole === 'patient' ? '🧑 Patient' : '🩺 Doctor'
+            }}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Name</span><span class="sum-val">{{ fname }} {{ lname }}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Username</span><span class="sum-val">&#64;{{ username }}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Email</span><span class="sum-val">{{ regEmail }}</span></div>
+        @if (currentRole === 'patient') {
+        <div class="sum-row"><span class="sum-lbl">Date of birth</span><span class="sum-val">{{ dob || '—' }}</span>
+        </div>
+        <div class="sum-row"><span class="sum-lbl">Gender</span><span class="sum-val">{{ gender }}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Eye conditions</span><span class="sum-val">{{ selectedConditions
+            }}</span></div>
+        } @else {
+        <div class="sum-row"><span class="sum-lbl">Specialty</span><span class="sum-val">{{ specialty }}</span></div>
+        <div class="sum-row"><span class="sum-lbl">License</span><span class="sum-val">{{ licenseNo }}</span></div>
+        <div class="sum-row"><span class="sum-lbl">Hospital</span><span class="sum-val">{{ hospital || '—' }}</span>
+        </div>
+        }
+      </div>
+
+      <label class="chk">
+        <input type="checkbox" [(ngModel)]="termsAccepted" (change)="clearErr('terms')"> I agree to the <a
+          href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+      </label>
+      <div class="ferr" [class.show]="errors['terms']" style="margin-bottom:10px">You must accept the terms to continue
+      </div>
+
+      <label class="chk"><input type="checkbox" [(ngModel)]="newsletter"> Send me scan reminders and health tips</label>
+
+      <div class="btn-area">
+        <button class="btn-back" (click)="setStep(2)">← Back</button>
+        <button class="btn-next" (click)="doRegister()" [disabled]="regLoading">
+          {{ regLoading ? 'Creating account...' : 'Create account' }}
+        </button>
+      </div>
+    </div>
+    }
+
+  </div>
+</section>
