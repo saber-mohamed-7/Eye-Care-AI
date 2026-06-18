@@ -17,7 +17,8 @@ namespace Eye_Care.api.Servesis
         Task<bool> UpdateUserAsync(string userId, AdminUserUpdateDto dto);
         Task<bool> DeleteUserAsync(string userId);
         Task<bool> ToggleUserBlockAsync(string userId, bool isBlocked);
-
+        Task<object> GetAllUsersAsync();
+        Task<object> GetAllScansAsync();
         // === 3. إدارة المحتوى (Content Management) ===
         Task<List<ArticleDto>> GetAllArticlesAsync();
         Task<ArticleDto> CreateArticleAsync(ArticleDto dto, string authorId);

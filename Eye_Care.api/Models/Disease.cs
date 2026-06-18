@@ -21,7 +21,7 @@ namespace Eye_Care.api.Models
         [MaxLength(500)]
         public string Description { get; set; }
 
-        public ICollection<ResultDisease> resultDiseases { get; set; }
+        public ICollection<ResultDisease> ResultDiseases { get; set; }
 
     }
 }

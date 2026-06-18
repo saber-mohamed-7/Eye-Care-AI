@@ -17,6 +17,7 @@ namespace Eye_Care.api.DTOs.Scan
         // Factory: create a failure result
         public static AiParsedResult Failed(string error) =>
             new() { IsSuccess = false, ErrorMessage = error };
+        public string HeatmapBase64 { get; set; } = string.Empty;
     }
 
     /// <summary>

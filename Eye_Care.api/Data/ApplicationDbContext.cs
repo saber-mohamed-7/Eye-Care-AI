@@ -38,6 +38,59 @@ namespace Eye_Care.api.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // Seeding Diseases Data with integer IDs
+            modelBuilder.Entity<Disease>().HasData(
+                new Disease
+                {
+                    Id = 1,
+                    Name = "Glaucoma",
+                    Code = "GLC",
+                    Description = "Glaucoma is a group of eye conditions that damage the optic nerve, often caused by abnormally high pressure in your eye. Prompt medical evaluation is required to monitor intraocular pressure and prevent vision loss."
+                },
+                new Disease
+                {
+                    Id = 2,
+                    Name = "Diabetes",
+                    Code = "DR",
+                    Description = "Diabetic Retinopathy is a diabetes complication that affects eyes by damaging the light-sensitive tissue at the back of the eye. Maintaining blood sugar levels and regular retinal screenings are essential."
+                },
+                new Disease
+                {
+                    Id = 3,
+                    Name = "Cataract",
+                    Code = "CAT",
+                    Description = "A cataract is a clouding of the normally clear lens of your eye. This condition typically progresses slowly and can eventually be treated with a simple surgical procedure to replace the lens and restore clarity."
+                },
+                new Disease
+                {
+                    Id = 4,
+                    Name = "AMD",
+                    Code = "AMD",
+                    Description = "Age-Related Macular Degeneration (AMD) affects the sharp, central vision needed for activities like reading. Nutritional supplements and a diet rich in leafy greens are often recommended for retinal protection."
+                },
+                new Disease
+                {
+                    Id = 5,
+                    Name = "Hypertension",
+                    Code = "HTN",
+                    Description = "Hypertensive Retinopathy occurs when high blood pressure causes damage to the retinal blood vessels. Managing systemic blood pressure is the primary key to preventing further vascular damage in the eye."
+                },
+                new Disease
+                {
+                    Id = 6,
+                    Name = "Myopia",
+                    Code = "MYP",
+                    Description = "High Myopia (nearsightedness) can increase the risk of retinal detachment or tears. Regular eye exams are necessary to ensure the peripheral retina remains intact and to update corrective lens prescriptions."
+                },
+                new Disease
+                {
+                    Id = 7,
+                    Name = "Normal",
+                    Code = "NRM",
+                    Description = "The eye appears healthy with no visible signs of major retinal diseases in this scan. Continue maintaining healthy eye habits and schedule an annual comprehensive eye exam for ongoing monitoring."
+                }
+            );
+
             // ==========================================
             // علاقات جداول الفريق (لا تقم بتعديلها)
             // ==========================================
@@ -70,7 +123,7 @@ namespace Eye_Care.api.Data
             // 1. One User (Patient) -> Many PatientHistories
             modelBuilder.Entity<ApplicationUser>()
                 .HasMany(u => u.PatientHistories)
-                .WithOne(p => p.Patient)
+                .WithOne(p => p.User)
                 .HasForeignKey(p => p.PatientId)
                 .OnDelete(DeleteBehavior.Restrict);
 

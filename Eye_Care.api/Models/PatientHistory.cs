@@ -23,7 +23,7 @@ namespace Eye_Care.api.Models
         public string PatientId { get; set; } = string.Empty;
 
         [ForeignKey(nameof(PatientId))]
-        public virtual ApplicationUser Patient { get; set; }
+        public virtual ApplicationUser User { get; set; }
 
         // Navigation Property: One PatientHistory -> Many FundusImages
         public virtual ICollection<FundusImage> FundusImages { get; set; } = new List<FundusImage>();

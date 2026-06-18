@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Eye_Care.api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260422163130_FinalInitial")]
-    partial class FinalInitial
+    [Migration("20260512093053_AddFinalConfidence")]
+    partial class AddFinalConfidence
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -172,6 +172,9 @@ namespace Eye_Care.api.Migrations
                     b.Property<double>("DRProbability")
                         .HasColumnType("float");
 
+                    b.Property<double>("FinalConfidence")
+                        .HasColumnType("float");
+
                     b.Property<Guid>("FundusImageId")
                         .HasColumnType("uniqueidentifier");
 
@@ -240,6 +243,57 @@ namespace Eye_Care.api.Migrations
                         .IsUnique();
 
                     b.ToTable("diseases");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "GLC",
+                            Description = "Glaucoma is a group of eye conditions that damage the optic nerve, often caused by abnormally high pressure in your eye. Prompt medical evaluation is required to monitor intraocular pressure and prevent vision loss.",
+                            Name = "Glaucoma"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "DR",
+                            Description = "Diabetic Retinopathy is a diabetes complication that affects eyes by damaging the light-sensitive tissue at the back of the eye. Maintaining blood sugar levels and regular retinal screenings are essential.",
+                            Name = "Diabetes"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "CAT",
+                            Description = "A cataract is a clouding of the normally clear lens of your eye. This condition typically progresses slowly and can eventually be treated with a simple surgical procedure to replace the lens and restore clarity.",
+                            Name = "Cataract"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "AMD",
+                            Description = "Age-Related Macular Degeneration (AMD) affects the sharp, central vision needed for activities like reading. Nutritional supplements and a diet rich in leafy greens are often recommended for retinal protection.",
+                            Name = "AMD"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "HTN",
+                            Description = "Hypertensive Retinopathy occurs when high blood pressure causes damage to the retinal blood vessels. Managing systemic blood pressure is the primary key to preventing further vascular damage in the eye.",
+                            Name = "Hypertension"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "MYP",
+                            Description = "High Myopia (nearsightedness) can increase the risk of retinal detachment or tears. Regular eye exams are necessary to ensure the peripheral retina remains intact and to update corrective lens prescriptions.",
+                            Name = "Myopia"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "NRM",
+                            Description = "The eye appears healthy with no visible signs of major retinal diseases in this scan. Continue maintaining healthy eye habits and schedule an annual comprehensive eye exam for ongoing monitoring.",
+                            Name = "Normal"
+                        });
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.FundusImage", b =>
@@ -315,19 +369,26 @@ namespace Eye_Care.api.Migrations
 
             modelBuilder.Entity("Eye_Care.api.Models.ResultDisease", b =>
                 {
-                    b.Property<int>("ScanResultId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("ScanResultId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("DiseaseId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("ConfidencePercentage")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("decimal(5,2)");
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ScanResultId1")
+                        .HasColumnType("int");
 
                     b.HasKey("ScanResultId", "DiseaseId");
 
                     b.HasIndex("DiseaseId");
+
+                    b.HasIndex("ScanResultId1");
 
                     b.ToTable("resultDiseases");
                 });
@@ -602,32 +663,36 @@ namespace Eye_Care.api.Migrations
 
             modelBuilder.Entity("Eye_Care.api.Models.PatientHistory", b =>
                 {
-                    b.HasOne("Eye_Care.api.Models.ApplicationUser", "Patient")
+                    b.HasOne("Eye_Care.api.Models.ApplicationUser", "User")
                         .WithMany("PatientHistories")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Patient");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.ResultDisease", b =>
                 {
-                    b.HasOne("Eye_Care.api.Models.Disease", "disease")
-                        .WithMany("resultDiseases")
+                    b.HasOne("Eye_Care.api.Models.Disease", "Disease")
+                        .WithMany("ResultDiseases")
                         .HasForeignKey("DiseaseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Eye_Care.api.Models.ScanResult", "scanResult")
-                        .WithMany("resultDiseases")
+                    b.HasOne("Eye_Care.api.Models.DiagnosisResult", "DiagnosisResult")
+                        .WithMany()
                         .HasForeignKey("ScanResultId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("disease");
+                    b.HasOne("Eye_Care.api.Models.ScanResult", null)
+                        .WithMany("resultDiseases")
+                        .HasForeignKey("ScanResultId1");
 
-                    b.Navigation("scanResult");
+                    b.Navigation("DiagnosisResult");
+
+                    b.Navigation("Disease");
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.Scan", b =>
@@ -725,7 +790,7 @@ namespace Eye_Care.api.Migrations
 
             modelBuilder.Entity("Eye_Care.api.Models.Disease", b =>
                 {
-                    b.Navigation("resultDiseases");
+                    b.Navigation("ResultDiseases");
                 });
 
             modelBuilder.Entity("Eye_Care.api.Models.FundusImage", b =>

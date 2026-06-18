@@ -1,9 +1,10 @@
+using System.Text.Json;
 using Eye_Care.api.Data;
 using Eye_Care.api.DTOs.Scan;
 using Eye_Care.api.Models;
 using Eye_Care.api.Repositories.Scan;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Eye_Care.api.Services
 {
@@ -25,6 +26,7 @@ namespace Eye_Care.api.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _config;
         private readonly ILogger<ScanService> _logger;
+        private ScanResult scanResult;
 
         public ScanService(
             ApplicationDbContext context,
@@ -45,20 +47,18 @@ namespace Eye_Care.api.Services
         // ─────────────────────────────────────────────────────
         public async Task<ScanResponseDto> ProcessScanAsync(IFormFile imageFile, string userId)
         {
-            // Step 1: Validate the image file
+            // 1. التحقق وحفظ الصورة
             ValidateImage(imageFile);
-
-            // Step 2: Save the image to wwwroot/images
-            // يتم حفظ الصورة هنا مادياً على السيرفر لكي يكون لها مسار (Path) يمكن حفظه في الداتابيز.
             var imagePath = await SaveImageAsync(imageFile);
 
-            // Step 3: Call the AI model to get prediction
+            // 2. استدعاء موديل الذكاء الاصطناعي
             var aiResult = await CallAiModelAsync(imagePath);
 
-            // Step 4: Ensure PatientHistory exists for the user
+            // 3. جلب بيانات المستخدم لربط الفحص
+            var user = await _context.Users.FindAsync(userId);
             var patientHistory = await _context.PatientHistories
                 .FirstOrDefaultAsync(p => p.PatientId == userId);
-                
+
             if (patientHistory == null)
             {
                 patientHistory = new PatientHistory { PatientId = userId };
@@ -66,8 +66,7 @@ namespace Eye_Care.api.Services
                 await _context.SaveChangesAsync();
             }
 
-            // Step 5: Save the image path ONLY in FundusImages table
-            // كما طلبت.. يتم حفظ المسار فقط في جدول الـ FundusImages بدون بيانات الصورة كنص
+            // 4. حفظ بيانات الصورة
             var fundusImage = new FundusImage
             {
                 Id = Guid.NewGuid(),
@@ -77,82 +76,119 @@ namespace Eye_Care.api.Services
                 UploadedAt = DateTime.UtcNow,
                 PatientHistoryId = patientHistory.Id
             };
-            
+
             _context.FundusImages.Add(fundusImage);
             await _context.SaveChangesAsync();
 
-            // Step 6: Save the AI results in DiagnosisResult table
+            // 5. استخراج النتيجة وجلب الوصف من جدول الـ diseases
+            // 5. استخراج النتيجة وجلب الوصف من جدول الـ diseases
+            // 5. استخراج أعلى نتيجة وتنظيف النص
+            // ... كود استدعاء الـ AI ...
+            // 1. استخراج أعلى نتيجة أولاً
+            // 1. استخراج أعلى نتيجة من الـ AI
+            var topPred = aiResult.Predictions?.OrderByDescending(p => p.Confidence).FirstOrDefault();
+            string targetDisease = (topPred?.DiseaseName ?? "Normal").Trim().ToLower();
+
+            // 2. البحث عن معلومات المرض (تأكد أن السطر ده قبل تعريف الـ diagnosisResult)
+            var diseaseInfo = await _context.diseases
+                .FirstOrDefaultAsync(d => EF.Functions.Like(d.Name, $"%{targetDisease}%"));
+
+            // 3. بناء كائن التشخيص (الموديل دلوقتي هيقبل كل الحقول)
             var diagnosisResult = new DiagnosisResult
             {
+                Id = Guid.NewGuid(),
                 FundusImageId = fundusImage.Id,
                 Timestamp = DateTime.UtcNow,
-                Status = aiResult.IsSuccess ? "Completed" : "AI Unavailable",
+                Status = aiResult.IsSuccess ? "Completed" : "Failed",
                 IsSuccessful = aiResult.IsSuccess,
-                ReportText = aiResult.IsSuccess ? "AI scan completed successfully." : "AI scan failed."
+                OverallSeverity = targetDisease == "normal" ? "Normal" : (topPred?.DiseaseName ?? "Unknown"),
+
+                // ✅ الحل هنا: استخدمنا targetDisease اللي حروفه كلها سمول ومفيش فيه مسافات
+                FinalConfidence = (targetDisease == "normal") ? (double)(topPred?.Confidence ?? 0) : 0,
+                // توزيع الاحتمالات على الحقول الموجودة في الموديل الجديد
+                DRProbability = (double)(aiResult.Predictions?.FirstOrDefault(p => p.DiseaseName.ToLower().Contains("diabetes"))?.Confidence ?? 0),
+                GlaucomaProbability = (double)(aiResult.Predictions?.FirstOrDefault(p => p.DiseaseName.ToLower().Contains("glaucoma"))?.Confidence ?? 0),
+                AMDProbability = (double)(aiResult.Predictions?.FirstOrDefault(p => p.DiseaseName.ToLower().Contains("amd"))?.Confidence ?? 0),
+                CataractProbability = (double)(aiResult.Predictions?.FirstOrDefault(p => p.DiseaseName.ToLower().Contains("cataract"))?.Confidence ?? 0), // 👈 السطر ده هيشتغل الآن
+
+                ReportText = diseaseInfo != null ? diseaseInfo.Description : $"AI Analysis Successful. Finding: {topPred?.DiseaseName}"
             };
 
-            if (aiResult.IsSuccess && aiResult.Predictions.Count > 0)
+            // حفظ النتيجة في قاعدة البيانات
+
+            try
             {
-                foreach (var prediction in aiResult.Predictions)
+                _context.DiagnosisResults.Add(diagnosisResult);
+                await _context.SaveChangesAsync();
+
+                // 6. حفظ التوقعات التفصيلية في جدول الربط
+                if (aiResult.IsSuccess && aiResult.Predictions != null)
                 {
-                    // Find the disease in the database by name (or code)
-                    var disease = await _context.diseases
-                        .FirstOrDefaultAsync(d => d.Name == prediction.DiseaseName
-                                               || d.Code == prediction.DiseaseName);
-
-                    if (disease != null)
+                    foreach (var prediction in aiResult.Predictions)
                     {
-                        // Save the prediction result
-                        var resultDisease = new ResultDisease
+                        var disease = await _context.diseases
+                            .FirstOrDefaultAsync(d => d.Name.ToLower() == prediction.DiseaseName.ToLower());
+
+                        if (disease != null)
                         {
-                            ScanResultId = scanResult.Id,
-                            DiseaseId = disease.Id,
-                            ConfidencePercentage = prediction.Confidence
-                        };
-
-                        _context.resultDiseases.Add(resultDisease);
+                            _context.resultDiseases.Add(new ResultDisease
+                            {
+                                ScanResultId = diagnosisResult.Id,
+                                DiseaseId = disease.Id,
+                                ConfidencePercentage = prediction.Confidence
+                            });
+                        }
                     }
-                    else
-                    {
-                        _logger.LogWarning(
-                            "Disease '{DiseaseName}' returned by AI is not in the database. Skipping.",
-                            prediction.DiseaseName);
-                    }
+                    await _context.SaveChangesAsync();
                 }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "فشل حفظ نتائج التشخيص في قاعدة البيانات");
+                // لا نوقف العملية لكي يرى المستخدم النتيجة "الطائرة"، ولكن يفضل معالجة الخطأ
+            }
 
-            _context.DiagnosisResults.Add(diagnosisResult);
-            await _context.SaveChangesAsync();
-
-            var topPredResult = aiResult.Predictions.OrderByDescending(p => p.Confidence).FirstOrDefault();
+            // 7. إرجاع النتيجة النهائية (تم حذف الـ return المكرر)
+            // في نهاية ميثود ProcessScanAsync
+            // ... بعد ما تخلص حفظ الـ diagnosisResult في الـ DB ...
 
             return new ScanResponseDto
             {
                 ScanId = fundusImage.Id,
                 ImagePath = imagePath,
-                Result = topPredResult?.DiseaseName ?? "Unknown",
-                Confidence = topPredResult?.Confidence ?? 0,
+                Result = topPred?.DiseaseName ?? "Unknown",
+                Confidence = topPred?.Confidence ?? 0,
                 CreatedAt = fundusImage.UploadedAt,
                 Status = diagnosisResult.Status,
-                AllPredictions = aiResult.Predictions.Select(p => new PredictionDto
-                {
-                    DiseaseName = p.DiseaseName,
+                PatientName = $"{user?.FirstName} {user?.LastName}".Trim(),
+
+                // 💡 السطر ده هو اللي هيخلي الـ undefined تختفي والوصف يظهر
+                Description = diagnosisResult.ReportText,
+
+                HeatmapBase64 = aiResult.HeatmapBase64,
+                AllPredictions = aiResult.Predictions?.Select(p => new PredictionDto {
+                   DiseaseName = p.DiseaseName,
                     Confidence = p.Confidence
                 }).ToList()
             };
         }
-
+        //---------------------------------------------
         // ─────────────────────────────────────────────────────
         // Get all scans for a specific user
         // ─────────────────────────────────────────────────────
         public async Task<List<ScanResponseDto>> GetUserScansAsync(string userId)
         {
+            // 🚀 التعديل هنا: إضافة الـ Includes اللازمة لسحب الاسم والبيانات كاملة
             var images = await _context.FundusImages
-                .Include(f => f.DiagnosisResult)
+                .Include(f => f.DiagnosisResult) // عشان نسحب الاحتمالات (Glaucoma, AMD...)
+                .Include(f => f.PatientHistory)  // عشان نوصل لبيانات المريض
+                    .ThenInclude(p => p.User)    // 👈 السطر ده هو اللي هيخلي الاسم يظهر بدل Unknown
                 .Where(f => f.PatientHistory.PatientId == userId)
                 .OrderByDescending(f => f.UploadedAt)
                 .AsNoTracking()
                 .ToListAsync();
 
+            // هنا الـ MapToDto اللي صلحناه هيشتغل على بيانات حقيقية
             return images.Select(f => MapToDto(f)).ToList();
         }
 
@@ -206,33 +242,53 @@ namespace Eye_Care.api.Services
         // =============================================================
 
         // ── Map a FundusImage entity to the response DTO ────────────
+        // ── Map a FundusImage entity to the response DTO ────────────
         private static ScanResponseDto MapToDto(FundusImage image)
         {
-            var predictions = new List<PredictionDto>();
-            if (image.DiagnosisResult != null)
-            {
-                if (image.DiagnosisResult.DRProbability > 0)
-                    predictions.Add(new PredictionDto { DiseaseName = "Diabetic Retinopathy", Confidence = (decimal)image.DiagnosisResult.DRProbability });
-                if (image.DiagnosisResult.GlaucomaProbability > 0)
-                    predictions.Add(new PredictionDto { DiseaseName = "Glaucoma", Confidence = (decimal)image.DiagnosisResult.GlaucomaProbability });
-                if (image.DiagnosisResult.AMDProbability > 0)
-                    predictions.Add(new PredictionDto { DiseaseName = "AMD", Confidence = (decimal)image.DiagnosisResult.AMDProbability });
-            }
-
-            var topPred = predictions.OrderByDescending(p => p.Confidence).FirstOrDefault();
-
-            return new ScanResponseDto
+            var dto = new ScanResponseDto
             {
                 ScanId = image.Id,
-                ImagePath = image.ImageUrl,
-                Result = image.DiagnosisResult?.OverallSeverity ?? (topPred?.DiseaseName ?? "Pending"),
-                Confidence = topPred?.Confidence ?? 0m,
+                ImagePath = image.ImageUrl ?? "",
+                PatientName = image.PatientHistory?.User != null
+                    ? $"{image.PatientHistory.User.FirstName} {image.PatientHistory.User.LastName}".Trim()
+                    : "Unknown Patient",
                 CreatedAt = image.UploadedAt,
-                Status = image.DiagnosisResult?.Status ?? "Pending",
-                AllPredictions = predictions
+                Result = image.DiagnosisResult?.OverallSeverity ?? "Unknown",
+                Status = image.DiagnosisResult?.Status ?? "Completed",
+                Description = image.DiagnosisResult?.ReportText ?? "",
+                HeatmapBase64 = "", // لو مفيش هيتبعت فاضي عشان الفرونت ميزعلش
+                AllPredictions = new List<PredictionDto>()
             };
-        }
 
+            if (image.DiagnosisResult != null)
+            {
+                var res = image.DiagnosisResult;
+
+                // 🔥 تحديد النسبة بدقة متناهية
+                if (dto.Result.ToLower().Contains("normal"))
+                {
+                    dto.Confidence = (decimal)res.FinalConfidence;
+                }
+                else
+                {
+                    dto.Confidence = (decimal)new[] {
+                res.GlaucomaProbability,
+                res.AMDProbability,
+                res.DRProbability,
+                res.CataractProbability
+            }.Max();
+                }
+
+                // إرسال التفاصيل كاملة للأنجولار عشان لو حبيت تعرض شريط لكل مرض
+                dto.AllPredictions.Add(new PredictionDto { DiseaseName = "Normal", Confidence = (decimal)res.FinalConfidence }); // 👈 ضيف السطر ده هنا في الأول
+                dto.AllPredictions.Add(new PredictionDto { DiseaseName = "Glaucoma", Confidence = (decimal)res.GlaucomaProbability });
+                dto.AllPredictions.Add(new PredictionDto { DiseaseName = "AMD", Confidence = (decimal)res.AMDProbability });
+                dto.AllPredictions.Add(new PredictionDto { DiseaseName = "Diabetic Retinopathy", Confidence = (decimal)res.DRProbability });
+                dto.AllPredictions.Add(new PredictionDto { DiseaseName = "Cataract", Confidence = (decimal)res.CataractProbability });
+            }
+
+            return dto;
+        }
         // ── Validate the uploaded image ──────────────────────
         private void ValidateImage(IFormFile file)
         {
@@ -336,60 +392,38 @@ namespace Eye_Care.api.Services
                 var root = doc.RootElement;
                 var predictions = new List<DiseasePrediction>();
 
-                // ── Format 2: Array of predictions ──
-                if (root.TryGetProperty("predictions", out var predictionsArray)
-                    && predictionsArray.ValueKind == JsonValueKind.Array)
+                // 1. التأكد من الوصول لـ medical_report -> details
+                if (root.TryGetProperty("medical_report", out var report) &&
+                    report.TryGetProperty("details", out var detailsArray))
                 {
-                    foreach (var item in predictionsArray.EnumerateArray())
+                    foreach (var item in detailsArray.EnumerateArray())
                     {
-                        var name = item.TryGetProperty("disease", out var d) ? d.GetString()
-                                 : item.TryGetProperty("name", out var n) ? n.GetString()
-                                 : item.TryGetProperty("label", out var l) ? l.GetString()
-                                 : "Unknown";
+                        // الـ AI بيبعت الحقل باسم "disease"
+                        var name = item.GetProperty("disease").GetString() ?? "Unknown";
+                        // والنسبة في "probability_percent"
+                        var conf = item.GetProperty("probability_percent").GetDecimal();
 
-                        var conf = item.TryGetProperty("confidence", out var c) ? c.GetDecimal()
-                                 : item.TryGetProperty("probability", out var p) ? p.GetDecimal() * 100
-                                 : 0;
-
-                        predictions.Add(new DiseasePrediction { DiseaseName = name ?? "Unknown", Confidence = Math.Round(conf, 2) });
+                        predictions.Add(new DiseasePrediction
+                        {
+                            DiseaseName = name,
+                            Confidence = Math.Round(conf, 2)
+                        });
                     }
 
-                    _logger.LogInformation("Parsed {Count} predictions from AI.", predictions.Count);
-                    return AiParsedResult.Ok(predictions);
+                    // 2. سحب الـ Grad-CAM عشان الرسمة تظهر
+                    string gradCam = root.TryGetProperty("grad_cam", out var gcElement)
+                                     ? gcElement.GetString() ?? "" : "";
+
+                    var result = AiParsedResult.Ok(predictions);
+                    result.HeatmapBase64 = gradCam;
+                    return result;
                 }
-
-                // ── Format 1: Single prediction ──
-                if (root.TryGetProperty("prediction", out var pred))
-                {
-                    var name = pred.GetString() ?? "Unknown";
-                    var conf = root.TryGetProperty("confidence", out var c) ? c.GetDecimal() : 0;
-                    if (conf > 0 && conf <= 1) conf *= 100; // convert 0-1 → percentage
-
-                    predictions.Add(new DiseasePrediction { DiseaseName = name, Confidence = Math.Round(conf, 2) });
-                    _logger.LogInformation("AI predicted: {Name} ({Conf}%)", name, conf);
-                    return AiParsedResult.Ok(predictions);
-                }
-
-                // ── Format 3: class + probability ──
-                if (root.TryGetProperty("class", out var cls))
-                {
-                    var name = cls.GetString() ?? "Unknown";
-                    var conf = root.TryGetProperty("probability", out var p) ? p.GetDecimal() * 100
-                             : root.TryGetProperty("confidence", out var c2) ? c2.GetDecimal()
-                             : 0;
-
-                    predictions.Add(new DiseasePrediction { DiseaseName = name, Confidence = Math.Round(conf, 2) });
-                    _logger.LogInformation("AI predicted: {Name} ({Conf}%)", name, conf);
-                    return AiParsedResult.Ok(predictions);
-                }
-
-                _logger.LogWarning("AI returned an unknown response format: {Json}", json);
-                return AiParsedResult.Failed("AI returned an unknown response format.");
+                return AiParsedResult.Failed("Unknown JSON Format");
             }
-            catch (JsonException ex)
+            catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to parse AI JSON response.");
-                return AiParsedResult.Failed("Failed to parse AI response.");
+                _logger.LogError(ex, "فشل تحليل رد الـ AI");
+                return AiParsedResult.Failed("Parse Error");
             }
         }
     }

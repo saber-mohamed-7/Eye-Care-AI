@@ -86,6 +86,7 @@ namespace Eye_Care.api
             builder.Services.AddScoped<IEmailSender, EmailSender>();
             builder.Services.AddScoped<IUserOTPRepository, UserOTPRepository>();
             builder.Services.AddScoped<ITokenServises, TokenServises>();
+            builder.Services.AddHttpClient();
 
             // السطر الذي تمت إضافته لتعريف خدمة الداشبورد الخاصة بك
             builder.Services.AddScoped<IAdminService, AdminService>();
@@ -102,6 +103,19 @@ namespace Eye_Care.api
             // ── Simple AI Integration Service ──
             builder.Services.AddScoped<SimpleScanService>();
             builder.Services.AddHttpClient<SimpleScanService>();
+            //chat
+            // ── استبدل سطر builder.Services.AddHttpClient(); القديم بهذا الكود المطور ──
+            builder.Services.AddHttpClient("GeminiClient", client =>
+            {
+                // إضافة الـ Headers اللي جوجل بتشترطها عشان ما تديكش 429
+                client.DefaultRequestHeaders.Add("Accept", "application/json");
+                client.DefaultRequestHeaders.Add("User-Agent", "EyeCare-AI-Assistant/2.0");
+                client.Timeout = TimeSpan.FromMinutes(3); // وقت كافي جداً لتحليل الـ PDF
+            });
+            builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options => {
+                options.MultipartBodyLengthLimit = long.MaxValue;
+            });
+
 
             var app = builder.Build();
 
@@ -133,14 +147,14 @@ namespace Eye_Care.api
                 var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
                 // Fix missing AuthorId column resulting from migrations sync issues
-                try 
-                {
-                    dbContext.Database.ExecuteSqlRaw("ALTER TABLE Articles ADD AuthorId nvarchar(450) NULL;");
-                } 
-                catch 
-                { 
-                    // Ignore if column already exists
-                }
+                //try
+                //{
+                //    dbContext.Database.ExecuteSqlRaw("ALTER TABLE Articles ADD AuthorId nvarchar(450) NULL;");
+                //}
+                //catch
+                //{
+                //    // Ignore if column already exists
+                //}
 
                 // 1. إنشاء الأدوار الأساسية
                 var roles = new[] { "Admin", "Doctor", "PATIENT" };
@@ -167,7 +181,8 @@ namespace Eye_Care.api
                         FirstName = "Super",
                         LastName = "Admin",
                         Role = Eye_Care.api.Models.Enums.UserRole.Admin, // لاحظ الفاصلة هنا
-                        EmailConfirmed = true // 🌟 السطر ده اللي هيحل المشكلة جذرياً ويخلي الحساب مؤكد فوراً
+                        EmailConfirmed = true, // 🌟 السطر ده اللي هيحل المشكلة جذرياً ويخلي الحساب مؤكد فوراً
+                        gender = "Male"
                     };
 
                     // إنشاء المستخدم وتشفير الباسورد

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Eye_Care.api.Migrations
 {
     /// <inheritdoc />
-    public partial class FinalInitial : Migration
+    public partial class retest : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -360,13 +360,21 @@ namespace Eye_Care.api.Migrations
                 name: "resultDiseases",
                 columns: table => new
                 {
-                    ScanResultId = table.Column<int>(type: "int", nullable: false),
+                    ScanResultId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     DiseaseId = table.Column<int>(type: "int", nullable: false),
-                    ConfidencePercentage = table.Column<decimal>(type: "decimal(5,2)", precision: 5, scale: 2, nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    ConfidencePercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ScanResultId1 = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_resultDiseases", x => new { x.ScanResultId, x.DiseaseId });
+                    table.ForeignKey(
+                        name: "FK_resultDiseases_DiagnosisResults_ScanResultId",
+                        column: x => x.ScanResultId,
+                        principalTable: "DiagnosisResults",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_resultDiseases_diseases_DiseaseId",
                         column: x => x.DiseaseId,
@@ -374,11 +382,10 @@ namespace Eye_Care.api.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_resultDiseases_scanResults_ScanResultId",
-                        column: x => x.ScanResultId,
+                        name: "FK_resultDiseases_scanResults_ScanResultId1",
+                        column: x => x.ScanResultId1,
                         principalTable: "scanResults",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateIndex(
@@ -459,6 +466,11 @@ namespace Eye_Care.api.Migrations
                 column: "DiseaseId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_resultDiseases_ScanResultId1",
+                table: "resultDiseases",
+                column: "ScanResultId1");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_scanResults_ScanId",
                 table: "scanResults",
                 column: "ScanId",
@@ -497,9 +509,6 @@ namespace Eye_Care.api.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "DiagnosisResults");
-
-            migrationBuilder.DropTable(
                 name: "resultDiseases");
 
             migrationBuilder.DropTable(
@@ -512,7 +521,7 @@ namespace Eye_Care.api.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "FundusImages");
+                name: "DiagnosisResults");
 
             migrationBuilder.DropTable(
                 name: "diseases");
@@ -521,10 +530,13 @@ namespace Eye_Care.api.Migrations
                 name: "scanResults");
 
             migrationBuilder.DropTable(
-                name: "PatientHistories");
+                name: "FundusImages");
 
             migrationBuilder.DropTable(
                 name: "Scans");
+
+            migrationBuilder.DropTable(
+                name: "PatientHistories");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");

@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Eye_Care.api.DTOs.Requests;
 using Eye_Care.api.DTOs.Response;
 using Eye_Care.api.Servesis;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Eye_Care.api.Controllers
 {
@@ -56,6 +57,36 @@ namespace Eye_Care.api.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, message = "حدث خطأ أثناء الإنشاء.", error = ex.Message });
+            }
+        }
+
+        [HttpGet("users")]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            try
+            {
+                // بننادي السيرفس (المطبخ) يجهز الداتا
+                var users = await _adminService.GetAllUsersAsync();
+                return Ok(new { success = true, data = users });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "حدث خطأ أثناء جلب المستخدمين.", error = ex.Message });
+            }
+        }
+
+        [HttpGet("all-scans")]
+        public async Task<IActionResult> GetAllScans()
+        {
+            try
+            {
+                // 💡 بننادي السيرفيس.. هي اللي عندها صلاحية الوصول للداتابيز
+                var scans = await _adminService.GetAllScansAsync();
+                return Ok(new { success = true, data = scans });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "حدث خطأ أثناء جلب الفحوصات.", error = ex.Message });
             }
         }
 

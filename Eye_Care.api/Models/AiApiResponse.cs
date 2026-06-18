@@ -12,6 +12,7 @@ namespace Eye_Care.api.Models
 
         [JsonPropertyName("probability_percent")]
         public double ProbabilityPercent { get; set; }
+        public string HeatmapBase64 { get; set; } = string.Empty;
     }
 
     public class AiMedicalReport
@@ -39,5 +40,8 @@ namespace Eye_Care.api.Models
 
         [JsonPropertyName("grad_cam")]
         public string GradCam { get; set; }
+        public string HeatmapBase64 { get; set; } = string.Empty;
+
+
     }
 }

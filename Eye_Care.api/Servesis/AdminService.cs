@@ -84,6 +84,23 @@ namespace Eye_Care.api.Servesis
             var result = await _userManager.UpdateAsync(user);
             return result.Succeeded;
         }
+        public async Task<object> GetAllUsersAsync()
+        {
+            // هنا المكان الوحيد اللي مسموح فيه نستخدم _context
+            var users = await _context.Users
+                .Select(u => new
+                {
+                    id = u.Id,
+                    firstName = u.FirstName,
+                    lastName = u.LastName,
+                    email = u.Email,
+                    role = "patient",
+                    status = u.EmailConfirmed ? "active" : "pending"
+                })
+                .ToListAsync();
+
+            return users;
+        }
 
         // ==========================================
         // 2. إدارة المحتوى (Articles CRUD)
@@ -94,6 +111,42 @@ namespace Eye_Care.api.Servesis
             return await _context.Articles
                 .Select(a => new ArticleDto { Id = a.Id, Title = a.Title, Content = a.Content })
                 .ToListAsync();
+        }
+
+        //scans
+        public async Task<object> GetAllScansAsync()
+        {
+            // 1. هنجيب الداتا الأول من الداتابيز
+            var scans = await _context.FundusImages
+                .Include(f => f.DiagnosisResult)
+                .Include(f => f.PatientHistory)
+                    .ThenInclude(p => p.User)
+                .OrderByDescending(f => f.UploadedAt)
+                .AsNoTracking()
+                .ToListAsync(); // 👈 لازم ToList هنا عشان نقدر نستخدم Max بدون أخطاء SQL
+
+            // 2. نعمل المابينج بالمنطق الذكي
+            return scans.Select(f => new {
+                scanId = f.Id,
+                patientName = f.PatientHistory?.User != null
+                    ? $"{f.PatientHistory.User.FirstName} {f.PatientHistory.User.LastName}".Trim()
+                    : "Unknown Patient",
+                date = f.UploadedAt,
+                result = f.DiagnosisResult?.OverallSeverity ?? "Pending",
+
+                // 🔥 الديناميت اللي هيحل مشكلة الأصفار في لوحة الأدمن:
+                confidence = f.DiagnosisResult == null ? 0 :
+                    (f.DiagnosisResult.OverallSeverity.ToLower().Contains("normal")
+                        ? f.DiagnosisResult.FinalConfidence
+                        : new[] {
+                    f.DiagnosisResult.GlaucomaProbability,
+                    f.DiagnosisResult.AMDProbability,
+                    f.DiagnosisResult.DRProbability,
+                    f.DiagnosisResult.CataractProbability
+                          }.Max()),
+
+                status = f.DiagnosisResult?.Status ?? "Completed"
+            }).ToList();
         }
 
         public async Task<ArticleDto> CreateArticleAsync(ArticleDto dto, string authorId)

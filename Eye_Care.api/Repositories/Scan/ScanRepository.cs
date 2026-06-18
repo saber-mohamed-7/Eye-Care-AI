@@ -24,7 +24,7 @@ namespace Eye_Care.api.Repositories.Scan
                 .Where(s => s.UserId == userId)          // filter by user
                 .Include(s => s.scanResult)               // include ScanResult
                     .ThenInclude(sr => sr.resultDiseases)  // include ResultDiseases
-                        .ThenInclude(rd => rd.disease)     // include Disease names
+                        .ThenInclude(rd => rd.Disease)     // include Disease names
                 .OrderByDescending(s => s.CreatedAt)       // newest first
                 .AsNoTracking()                            // read-only = better performance
                 .ToListAsync();

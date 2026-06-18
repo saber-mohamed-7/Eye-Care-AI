@@ -13,6 +13,8 @@ namespace Eye_Care.api.Models
         public double DRProbability { get; set; }
         public double GlaucomaProbability { get; set; }
         public double AMDProbability { get; set; }
+        public double FinalConfidence { get; set; }
+        public double CataractProbability { get; set; } = 0;
 
         // Interpreted Status
         public string OverallSeverity { get; set; } = string.Empty; // "Early", "Moderate", "Advanced"
